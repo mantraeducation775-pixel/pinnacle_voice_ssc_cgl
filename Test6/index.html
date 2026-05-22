@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>SSC CGL MOCK TEST (VOICE)</title>
+
+<style>
+body{
+  margin:0;
+  font-family:Arial;
+  background:#0b1220;
+  color:white;
+}
+.header{
+  text-align:center;
+  padding:15px;
+  background:#dc2626;
+  font-size:20px;
+  font-weight:bold;
+}
+.main{
+  display:flex;
+  flex-wrap:wrap;
+  width:95%;
+  margin:auto;
+}
+.left{ flex:2; }
+.right{ flex:1; }
+
+.card{
+  background:#111827;
+  padding:15px;
+  border-radius:12px;
+  margin:10px;
+  box-shadow:0 0 15px rgba(0,0,0,.3);
+}
+
+.option{
+  padding:12px;
+  margin:8px 0;
+  border-radius:8px;
+  background:#1f2937;
+  cursor:pointer;
+  transition:.2s;
+}
+.option:hover{ background:#374151; }
+
+.selected{ background:#2563eb !important; }
+.correct{ background:#16a34a !important; }
+.wrong{ background:#dc2626 !important; }
+
+button{
+  padding:10px 14px;
+  margin:5px;
+  border:none;
+  border-radius:8px;
+  font-weight:bold;
+  cursor:pointer;
+  color:white;
+}
+.primary{ background:#2563eb; }
+.danger{ background:#dc2626; }
+.submit{ background:#16a34a; }
+.info{ background:#7c3aed; }
+.orange{ background:#f59e0b; color:black; }
+.gray{ background:#475569; }
+
+.qbtn{
+  width:40px;
+  height:40px;
+  margin:4px;
+  border:none;
+  border-radius:6px;
+  background:#374151;
+  color:white;
+  cursor:pointer;
+}
+.attempted{ background:#f59e0b !important; }
+
+.rightAnswer{
+  background:#16a34a !important;
+}
+
+.wrongAnswer{
+  background:#dc2626 !important;
+}
+
+.hiddenPanel{
+  display:none;
+}
+
+.timer{
+  color:#facc15;
+  font-size:18px;
+  font-weight:bold;
+}
+
+#infoBox{
+  display:none;
+  margin-top:18px;
+  padding:15px;
+  border-radius:10px;
+  background:#0f172a;
+  border:1px solid #334155;
+  line-height:1.7;
+}
+
+ul{ padding-left:20px; }
+
+@media(max-width:768px){
+  .main{ flex-direction:column; }
+}
+</style>
+</head>
+<body>
+
+<div class="header">SSC CGL MOCK TEST (VOICE)</div>
+
+<div style="text-align:center;padding:10px;">
+⏱ Time Left: <span id="timer" class="timer">30:00</span>
+</div>
+
+<div class="main">
+
+  <div class="left">
+    <div class="card">
+
+      <h3 id="question"></h3>
+      <div id="options"></div>
+
+      <button class="primary" onclick="nextQ()">Save & Next</button>
+      <button class="danger" onclick="clearAns()">Clear</button>
+      <button class="submit" onclick="submitQuiz()">Submit</button>
+      <button class="info" onclick="showQuestionMeaning()">Meaning of Question</button>
+      <button class="orange" onclick="showOptionMeaning()">Option Meaning</button>
+      <button class="gray" onclick="hideInfo()">Hide Meaning</button>
+
+      <div id="infoBox"></div>
+      <div id="result"></div>
+
+    </div>
+  </div>
+
+  <div class="right">
+    <div class="card">
+      <h3>Questions</h3>
+
+      <button class="primary" onclick="togglePanel()">Show / Hide Panel</button>
+
+      <p id="stats">Attempted: 0 / 0</p>
+
+      <div id="panel"></div>
+    </div>
+  </div>
+
+</div>
+
+<audio id="clickSound" src="https://www.soundjay.com/buttons/sounds/button-16.mp3"></audio>
+<audio id="submitSound" src="https://www.soundjay.com/buttons/sounds/button-10.mp3"></audio>
+
+<script>
+ 
+ let questions = [
+
+ {
+q:"The artifact was thought to have been stolen from the museum during the renovation.",
+
+opt:[
+"The artifact thought it was stolen during the renovation.",
+"Historians thought the artifact had been stolen during the renovation.",
+"It was thought that the artifact had been stolen from the museum.",
+"Investigators thought the artifact was stolen during the renovation."
+],
+
+ans:"It was thought that the artifact had been stolen from the museum.",
+
+explainQ:"Matlab maana gaya tha ki renovation ke dauraan artifact museum se chori ho gaya tha. Active voice me badalna hai.",
+
+optMeaning:{
+"The artifact thought it was stolen during the renovation.":"Incorrect meaning",
+"Historians thought the artifact had been stolen during the renovation.":"Changed subject",
+"It was thought that the artifact had been stolen from the museum.":"Correct transformation",
+"Investigators thought the artifact was stolen during the renovation.":"Changed subject and tense"
+},
+
+ansExplain:"Correct answer 'It was thought that the artifact had been stolen from the museum.' hai kyunki yeh sentence ka proper active/passive transformation hai."
+},
+
+{
+q:"The company will launch the new product next month.",
+
+opt:[
+"The new product is launched next month.",
+"The new product will be launched next month.",
+"The new product has been launched next month.",
+"The new product will being launched next month."
+],
+
+ans:"The new product will be launched next month.",
+
+explainQ:"Matlab company agle mahine naya product launch karegi. Passive voice me badalna hai.",
+
+optMeaning:{
+"The new product is launched next month.":"Simple present passive",
+"The new product will be launched next month.":"Future simple passive",
+"The new product has been launched next month.":"Incorrect tense",
+"The new product will being launched next month.":"Incorrect grammar"
+},
+
+ansExplain:"Correct answer 'The new product will be launched next month.' hai kyunki active sentence future simple tense me hai."
+},
+
+{
+q:"The instructors directed the participants to follow the new guidelines strictly.",
+
+opt:[
+"The participants were directed by the instructors to follow the new guidelines strictly.",
+"It was directed by the instructors that the participants follow the new guidelines strictly.",
+"The new guidelines were directed by the participants for the instructors to be followed strictly.",
+"Strict following of the new guidelines was directed by the instructors."
+],
+
+ans:"The participants were directed by the instructors to follow the new guidelines strictly.",
+
+explainQ:"Matlab instructors ne participants ko naye guidelines ko strictly follow karne ke liye kaha. Passive voice me badalna hai.",
+
+optMeaning:{
+"The participants were directed by the instructors to follow the new guidelines strictly.":"Simple past passive",
+"It was directed by the instructors that the participants follow the new guidelines strictly.":"Awkward structure",
+"The new guidelines were directed by the participants for the instructors to be followed strictly.":"Incorrect meaning",
+"Strict following of the new guidelines was directed by the instructors.":"Incomplete meaning"
+},
+
+ansExplain:"Correct answer 'The participants were directed by the instructors to follow the new guidelines strictly.' hai kyunki active sentence simple past tense me hai."
+},
+
+{
+q:"The diligent technician made the broken machine function again.",
+
+opt:[
+"The broken machine was made to function again by the diligent technician.",
+"The diligent technician is causing the broken machine function again.",
+"The diligent technician caused the broken machine to function again.",
+"The broken machine functioned again because of the diligent technician."
+],
+
+ans:"The broken machine was made to function again by the diligent technician.",
+
+explainQ:"Matlab mehnati technician ne kharab machine ko dobara kaam karne layak bana diya. Passive voice me badalna hai.",
+
+optMeaning:{
+"The broken machine was made to function again by the diligent technician.":"Simple past passive",
+"The diligent technician is causing the broken machine function again.":"Incorrect tense",
+"The diligent technician caused the broken machine to function again.":"Active voice",
+"The broken machine functioned again because of the diligent technician.":"Changed structure"
+},
+
+ansExplain:"Correct answer 'The broken machine was made to function again by the diligent technician.' hai kyunki 'made' ka passive form 'was made to + verb' hota hai."
+},
+
+{
+q:"The gardener waters the plants every morning.",
+
+opt:[
+"The plants water the gardener every morning.",
+"The garden is watered by plants every morning.",
+"The plants are watered by the gardener every morning.",
+"The plants watering the gardener every morning."
+],
+
+ans:"The plants are watered by the gardener every morning.",
+
+explainQ:"Matlab maali har subah paudhon ko paani deta hai. Passive voice me badalna hai.",
+
+optMeaning:{
+"The plants water the gardener every morning.":"Incorrect meaning",
+"The garden is watered by plants every morning.":"Changed subject",
+"The plants are watered by the gardener every morning.":"Simple present passive",
+"The plants watering the gardener every morning.":"Incorrect grammar"
+},
+
+ansExplain:"Correct answer 'The plants are watered by the gardener every morning.' hai kyunki active sentence simple present tense me hai."
+},
+
+{
+q:"They must have submitted the final report before the deadline.",
+
+opt:[
+"The final report must be submitted by them before the deadline.",
+"The final report must have been submitted by them before the deadline.",
+"The final report was submitted by them before the deadline.",
+"The final report had to be submitted by them before the deadline."
+],
+
+ans:"The final report must have been submitted by them before the deadline.",
+
+explainQ:"Matlab unhone deadline se pehle final report zarur submit kar di hogi. Passive voice me badalna hai.",
+
+optMeaning:{
+"The final report must be submitted by them before the deadline.":"Simple modal passive",
+"The final report must have been submitted by them before the deadline.":"Modal perfect passive",
+"The final report was submitted by them before the deadline.":"Simple past passive",
+"The final report had to be submitted by them before the deadline.":"Obligation passive"
+},
+
+ansExplain:"Correct answer 'The final report must have been submitted by them before the deadline.' hai kyunki sentence me modal perfect structure use hua hai."
+},
+{
+q:"They are conducting a survey on climate change.",
+
+opt:[
+"A survey on climate change is being conducted by them.",
+"A survey on climate change was conducted by them.",
+"They have conducted a survey on climate change.",
+"A survey has been conducted on climate change by them."
+],
+
+ans:"A survey on climate change is being conducted by them.",
+
+explainQ:"Matlab ve climate change par ek survey conduct kar rahe hain. Passive voice me badalna hai.",
+
+optMeaning:{
+"A survey on climate change is being conducted by them.":"Present continuous passive",
+"A survey on climate change was conducted by them.":"Simple past passive",
+"They have conducted a survey on climate change.":"Present perfect active",
+"A survey has been conducted on climate change by them.":"Present perfect passive"
+},
+
+ansExplain:"Correct answer 'A survey on climate change is being conducted by them.' hai kyunki active sentence present continuous tense me hai."
+},
+
+{
+q:"They have introduced new modules to improve digital literacy.",
+
+opt:[
+"New modules have been introduced to improve digital literacy.",
+"New modules were introduced to improve digital literacy.",
+"New modules are being introduced to improve digital literacy.",
+"New modules are introduced to improve digital literacy."
+],
+
+ans:"New modules have been introduced to improve digital literacy.",
+
+explainQ:"Matlab unhone digital literacy improve karne ke liye naye modules introduce kiye hain. Passive voice me badalna hai.",
+
+optMeaning:{
+"New modules have been introduced to improve digital literacy.":"Present perfect passive",
+"New modules were introduced to improve digital literacy.":"Simple past passive",
+"New modules are being introduced to improve digital literacy.":"Present continuous passive",
+"New modules are introduced to improve digital literacy.":"Simple present passive"
+},
+
+ansExplain:"Correct answer 'New modules have been introduced to improve digital literacy.' hai kyunki active sentence present perfect tense me hai."
+},
+
+{
+q:"The bridge had been repaired by engineers before the traffic resumed.",
+
+opt:[
+"Engineers repaired the bridge before traffic resumed.",
+"Engineers were repairing the bridge before traffic resumed.",
+"Engineers had repaired the bridge before the traffic resumed.",
+"Engineers have repaired the bridge before the traffic resumed."
+],
+
+ans:"Engineers had repaired the bridge before the traffic resumed.",
+
+explainQ:"Matlab traffic dubara shuru hone se pehle engineers ne bridge repair kar diya tha. Active voice me badalna hai.",
+
+optMeaning:{
+"Engineers repaired the bridge before traffic resumed.":"Simple past active",
+"Engineers were repairing the bridge before traffic resumed.":"Past continuous active",
+"Engineers had repaired the bridge before the traffic resumed.":"Past perfect active",
+"Engineers have repaired the bridge before the traffic resumed.":"Present perfect active"
+},
+
+ansExplain:"Correct answer 'Engineers had repaired the bridge before the traffic resumed.' hai kyunki original sentence past perfect passive me hai."
+},
+
+{
+q:"The sports event will be organized by the committee next week.",
+
+opt:[
+"The committee organizes the sports event next week.",
+"The committee will organize the sports event next week.",
+"The committee is organizing the sports event next week.",
+"The committee has organized the sports event."
+],
+
+ans:"The committee will organize the sports event next week.",
+
+explainQ:"Matlab committee agle hafte sports event organize karegi. Active voice me badalna hai.",
+
+optMeaning:{
+"The committee organizes the sports event next week.":"Simple present active",
+"The committee will organize the sports event next week.":"Future simple active",
+"The committee is organizing the sports event next week.":"Present continuous active",
+"The committee has organized the sports event.":"Present perfect active"
+},
+
+ansExplain:"Correct answer 'The committee will organize the sports event next week.' hai kyunki original sentence future simple passive me hai."
+},
+{
+q:"She placed the keys on the glass table near the window.",
+
+opt:[
+"The keys were placed on the glass table near the window by her.",
+"The glass table was placed with the keys near the window by her.",
+"The keys had been placed on the glass table near the window by her.",
+"The keys are being placed on the glass table near the window by her."
+],
+
+ans:"The keys were placed on the glass table near the window by her.",
+
+explainQ:"Matlab usne khidki ke paas glass table par chabiyan rakh di thi. Passive voice me badalna hai.",
+
+optMeaning:{
+"The keys were placed on the glass table near the window by her.":"Simple past passive",
+"The glass table was placed with the keys near the window by her.":"Incorrect structure",
+"The keys had been placed on the glass table near the window by her.":"Past perfect passive",
+"The keys are being placed on the glass table near the window by her.":"Present continuous passive"
+},
+
+ansExplain:"Correct answer 'The keys were placed on the glass table near the window by her.' hai kyunki active sentence simple past tense me hai."
+},
+
+{
+q:"The committee had approved the new policy after long debates.",
+
+opt:[
+"The new policy was being approved after long debates by the committee.",
+"The new policy had been approved by the committee after long debates.",
+"The new policy is approved by the committee after long debates.",
+"The new policy was approved by the committee after long debates."
+],
+
+ans:"The new policy had been approved by the committee after long debates.",
+
+explainQ:"Matlab committee ne lambi debates ke baad new policy approve kar di thi. Passive voice me badalna hai.",
+
+optMeaning:{
+"The new policy was being approved after long debates by the committee.":"Past continuous passive",
+"The new policy had been approved by the committee after long debates.":"Past perfect passive",
+"The new policy is approved by the committee after long debates.":"Simple present passive",
+"The new policy was approved by the committee after long debates.":"Simple past passive"
+},
+
+ansExplain:"Correct answer 'The new policy had been approved by the committee after long debates.' hai kyunki active sentence past perfect tense me hai."
+},
+
+{
+q:"The painting has been framed with great care and perfection by the artist.",
+
+opt:[
+"The artist have framed the painting with great care and perfection.",
+"The artist has framed the painting with great care and perfection.",
+"The artist framed the painting with great care and perfection.",
+"The artist had framed the paint with great care and perfection."
+],
+
+ans:"The artist has framed the painting with great care and perfection.",
+
+explainQ:"Matlab artist ne painting ko bahut dhyan aur perfection ke saath frame kiya hai. Active voice me badalna hai.",
+
+optMeaning:{
+"The artist have framed the painting with great care and perfection.":"Incorrect grammar",
+"The artist has framed the painting with great care and perfection.":"Present perfect active",
+"The artist framed the painting with great care and perfection.":"Simple past active",
+"The artist had framed the paint with great care and perfection.":"Past perfect active"
+},
+
+ansExplain:"Correct answer 'The artist has framed the painting with great care and perfection.' hai kyunki original sentence present perfect passive me hai."
+},
+
+{
+q:"When was the theory of gravity discovered by Newton and later explained in detail by scientists?",
+
+opt:[
+"When Newton discovers the theory of gravity and later scientists explained it in detail?",
+"When did Newton discover the theory of gravity and later scientists explained it in detail?",
+"When was the Newton discovered the theory of gravity and later it was explained by scientists?",
+"When Newton discovered the theory of gravity and later explained by the scientists?"
+],
+
+ans:"When did Newton discover the theory of gravity and later scientists explained it in detail?",
+
+explainQ:"Matlab Newton ne gravity ki theory kab discover ki aur baad me scientists ne use detail me explain kiya? Active voice me badalna hai.",
+
+optMeaning:{
+"When Newton discovers the theory of gravity and later scientists explained it in detail?":"Incorrect tense",
+"When did Newton discover the theory of gravity and later scientists explained it in detail?":"Correct active transformation",
+"When was the Newton discovered the theory of gravity and later it was explained by scientists?":"Passive structure",
+"When Newton discovered the theory of gravity and later explained by the scientists?":"Incorrect grammar"
+},
+
+ansExplain:"Correct answer 'When did Newton discover the theory of gravity and later scientists explained it in detail?' hai kyunki yeh passive sentence ka active form hai."
+},
+
+{
+q:"The mechanic was fixing the bike when the owner arrived.",
+
+opt:[
+"The bike is being fixed by the mechanic when the owner arrived.",
+"The bike was being fixed by the mechanic when the owner arrived.",
+"The bike had been fixed by the mechanic when the owner arrived.",
+"The mechanic had fixed the bike when the owner arrived."
+],
+
+ans:"The bike was being fixed by the mechanic when the owner arrived.",
+
+explainQ:"Matlab mechanic bike theek kar raha tha jab owner aaya. Passive voice me badalna hai.",
+
+optMeaning:{
+"The bike is being fixed by the mechanic when the owner arrived.":"Incorrect tense",
+"The bike was being fixed by the mechanic when the owner arrived.":"Past continuous passive",
+"The bike had been fixed by the mechanic when the owner arrived.":"Past perfect passive",
+"The mechanic had fixed the bike when the owner arrived.":"Active voice"
+},
+
+ansExplain:"Correct answer 'The bike was being fixed by the mechanic when the owner arrived.' hai kyunki active sentence past continuous tense me hai."
+},
+
+{
+q:"The students will complete the project before the deadline comes.",
+
+opt:[
+"The project is completed by the students before the deadline comes.",
+"The project will be completed by the students before the deadline comes.",
+"The project shall be completed before the deadline comes.",
+"The students have completed the project before the deadline comes."
+],
+
+ans:"The project will be completed by the students before the deadline comes.",
+
+explainQ:"Matlab students deadline aane se pehle project complete kar denge. Passive voice me badalna hai.",
+
+optMeaning:{
+"The project is completed by the students before the deadline comes.":"Simple present passive",
+"The project will be completed by the students before the deadline comes.":"Future simple passive",
+"The project shall be completed before the deadline comes.":"Different structure",
+"The students have completed the project before the deadline comes.":"Present perfect active"
+},
+
+ansExplain:"Correct answer 'The project will be completed by the students before the deadline comes.' hai kyunki active sentence future simple tense me hai."
+},
+
+{
+q:"The damaged cables are being replaced by the workers after several complaints.",
+
+opt:[
+"The workers are replacing the damaged cables after several complaints.",
+"The damaged cables were replaced after several complaints.",
+"The workers had replaced the damaged cables after several complaints.",
+"The damaged cables are to be replaced by the workers after several complaints."
+],
+
+ans:"The workers are replacing the damaged cables after several complaints.",
+
+explainQ:"Matlab kai complaints ke baad workers damaged cables replace kar rahe hain. Active voice me badalna hai.",
+
+optMeaning:{
+"The workers are replacing the damaged cables after several complaints.":"Present continuous active",
+"The damaged cables were replaced after several complaints.":"Simple past passive",
+"The workers had replaced the damaged cables after several complaints.":"Past perfect active",
+"The damaged cables are to be replaced by the workers after several complaints.":"Passive future sense"
+},
+
+ansExplain:"Correct answer 'The workers are replacing the damaged cables after several complaints.' hai kyunki original sentence present continuous passive me hai."
+},
+
+{
+q:"The room was being cleaned by the maid while the guests were waiting.",
+
+opt:[
+"The maid was cleaning the room while the guests were waiting.",
+"The maid cleaned the room while the guests waited.",
+"The room was cleaned while the guests were waiting.",
+"The maid cleans the room while the guests wait."
+],
+
+ans:"The maid was cleaning the room while the guests were waiting.",
+
+explainQ:"Matlab jab guests wait kar rahe the tab maid room saaf kar rahi thi. Active voice me badalna hai.",
+
+optMeaning:{
+"The maid was cleaning the room while the guests were waiting.":"Past continuous active",
+"The maid cleaned the room while the guests waited.":"Simple past active",
+"The room was cleaned while the guests were waiting.":"Passive structure",
+"The maid cleans the room while the guests wait.":"Simple present active"
+},
+
+ansExplain:"Correct answer 'The maid was cleaning the room while the guests were waiting.' hai kyunki original sentence past continuous passive me hai."
+},
+
+{
+q:"They will organize a cultural fest for the new batch.",
+
+opt:[
+"A cultural fest will be organized for the new batch by them.",
+"The new batch organized a cultural fest by them.",
+"They were organizing a cultural fest for the new batch.",
+"A cultural fest is being organized for the new batch."
+],
+
+ans:"A cultural fest will be organized for the new batch by them.",
+
+explainQ:"Matlab ve naye batch ke liye cultural fest organize karenge. Passive voice me badalna hai.",
+
+optMeaning:{
+"A cultural fest will be organized for the new batch by them.":"Future simple passive",
+"The new batch organized a cultural fest by them.":"Incorrect meaning",
+"They were organizing a cultural fest for the new batch.":"Past continuous active",
+"A cultural fest is being organized for the new batch.":"Present continuous passive"
+},
+
+ansExplain:"Correct answer 'A cultural fest will be organized for the new batch by them.' hai kyunki active sentence future simple tense me hai."
+},
+
+{
+q:"The sculptor was carving a statue that represented freedom and bravery.",
+
+opt:[
+"A statue that represented freedom and bravery is carved by the sculptor.",
+"A statue was carved by the sculptor that represented freedom and bravery.",
+"A statue that represented freedom and bravery was being carved by the sculptor.",
+"The sculptor had carved a statue that represented freedom and bravery."
+],
+
+ans:"A statue that represented freedom and bravery was being carved by the sculptor.",
+
+explainQ:"Matlab sculptor ek aisi murti bana raha tha jo freedom aur bravery ko represent karti thi. Passive voice me badalna hai.",
+
+optMeaning:{
+"A statue that represented freedom and bravery is carved by the sculptor.":"Simple present passive",
+"A statue was carved by the sculptor that represented freedom and bravery.":"Simple past passive",
+"A statue that represented freedom and bravery was being carved by the sculptor.":"Past continuous passive",
+"The sculptor had carved a statue that represented freedom and bravery.":"Past perfect active"
+},
+
+ansExplain:"Correct answer 'A statue that represented freedom and bravery was being carved by the sculptor.' hai kyunki active sentence past continuous tense me hai."
+},
+
+];
+
+
+
+
+let current=0;
+let answers={};
+let time=1800;
+let interval;
+let submitted=false;
+
+function playSound(id){
+  document.getElementById(id).play();
+}
+
+function updateStats(){
+  let attempted = Object.keys(answers).length;
+  document.getElementById("stats").innerText =
+    `Attempted: ${attempted} / ${questions.length}`;
+}
+
+function loadQ(){
+  let q=questions[current];
+  document.getElementById("question").innerText="Q"+(current+1)+". "+q.q;
+
+  let optDiv=document.getElementById("options");
+  optDiv.innerHTML="";
+
+  q.opt.forEach(o=>{
+    let d=document.createElement("div");
+    d.className="option";
+    d.innerText=o;
+
+    if(answers[current]==o) d.classList.add("selected");
+
+    d.onclick=()=>{
+      if(submitted) return;
+
+      playSound("clickSound");
+      answers[current]=o;
+
+      document.querySelectorAll(".option")
+      .forEach(x=>x.classList.remove("selected"));
+
+      d.classList.add("selected");
+      document.getElementById("btn"+current).classList.add("attempted");
+
+      updateStats();
+    };
+
+    optDiv.appendChild(d);
+  });
+
+  if(submitted) review();
+}
+
+function showQuestionMeaning(){
+  let q=questions[current];
+  let box=document.getElementById("infoBox");
+  box.style.display="block";
+  box.innerHTML=`
+    <h3 style="color:#facc15;">Meaning of Question</h3>
+    <p>${q.explainQ}</p>
+  `;
+}
+
+function showOptionMeaning(){
+  let q=questions[current];
+  let box=document.getElementById("infoBox");
+  box.style.display="block";
+
+  box.innerHTML=`
+    <h3 style="color:#facc15;">Option Meaning</h3>
+    <ul>
+      ${q.opt.map(o=>`<li><b>${o}</b> → ${q.optMeaning[o]}</li>`).join("")}
+    </ul>
+  `;
+}
+
+function hideInfo(){
+  document.getElementById("infoBox").style.display="none";
+}
+
+function togglePanel(){
+  document.getElementById("panel").classList.toggle("hiddenPanel");
+}
+
+function review(){
+  let q=questions[current];
+
+  document.querySelectorAll(".option").forEach(opt=>{
+    opt.classList.remove("selected");
+
+    if(opt.innerText===q.ans){
+      opt.classList.add("correct");
+    }
+
+    if(
+      answers[current] &&
+      answers[current]!==q.ans &&
+      opt.innerText===answers[current]
+    ){
+      opt.classList.add("wrong");
+    }
+  });
+
+  let box=document.getElementById("infoBox");
+  box.style.display="block";
+  box.innerHTML=`
+    <h3 style="color:#22c55e;">Correct Answer</h3>
+    <p><b>Answer:</b> ${q.ans}</p>
+    <p>${q.ansExplain}</p>
+  `;
+}
+
+function createPanel(){
+  let p=document.getElementById("panel");
+
+  questions.forEach((_,i)=>{
+    let b=document.createElement("button");
+    b.innerText=i+1;
+    b.className="qbtn";
+    b.id="btn"+i;
+
+    b.onclick=()=>{
+      current=i;
+      loadQ();
+    };
+
+    p.appendChild(b);
+  });
+
+  updateStats();
+}
+
+function nextQ(){
+  if(current<questions.length-1){
+    current++;
+    loadQ();
+  }else{
+    submitQuiz();
+  }
+}
+
+function clearAns(){
+  if(!submitted){
+    delete answers[current];
+    document.getElementById("btn"+current).classList.remove("attempted");
+    updateStats();
+    loadQ();
+  }
+}
+
+function submitQuiz(){
+  submitted=true;
+  playSound("submitSound");
+  clearInterval(interval);
+
+  let c=0,w=0;
+
+  questions.forEach((q,i)=>{
+    let btn=document.getElementById("btn"+i);
+
+    if(answers[i]===q.ans){
+      c++;
+      btn.classList.add("rightAnswer");
+    }
+    else if(answers[i]){
+      w++;
+      btn.classList.add("wrongAnswer");
+    }
+  });
+
+  let score=c-(w*0.25);
+  let percent=(score/questions.length)*100;
+
+  document.getElementById("result").innerHTML=`
+    <h3>Score: ${score}</h3>
+    <p>Correct: ${c} | Wrong: ${w}</p>
+    <p>Percent: ${percent.toFixed(2)}%</p>
+  `;
+
+  loadQ();
+}
+
+function timerRun(){
+  interval=setInterval(()=>{
+    time--;
+
+    let m=Math.floor(time/60);
+    let s=time%60;
+
+    document.getElementById("timer").innerText=
+      `${m}:${s<10?"0":s}`;
+
+    if(time<=0) submitQuiz();
+  },1000);
+}
+
+createPanel();
+loadQ();
+timerRun();
+
+</script>
+</body>
+</html>

@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>SSC CGL MOCK TEST (VOICE)</title>
+
+<style>
+body{
+  margin:0;
+  font-family:Arial;
+  background:#0b1220;
+  color:white;
+}
+.header{
+  text-align:center;
+  padding:15px;
+  background:#dc2626;
+  font-size:20px;
+  font-weight:bold;
+}
+.main{
+  display:flex;
+  flex-wrap:wrap;
+  width:95%;
+  margin:auto;
+}
+.left{ flex:2; }
+.right{ flex:1; }
+
+.card{
+  background:#111827;
+  padding:15px;
+  border-radius:12px;
+  margin:10px;
+  box-shadow:0 0 15px rgba(0,0,0,.3);
+}
+
+.option{
+  padding:12px;
+  margin:8px 0;
+  border-radius:8px;
+  background:#1f2937;
+  cursor:pointer;
+  transition:.2s;
+}
+.option:hover{ background:#374151; }
+
+.selected{ background:#2563eb !important; }
+.correct{ background:#16a34a !important; }
+.wrong{ background:#dc2626 !important; }
+
+button{
+  padding:10px 14px;
+  margin:5px;
+  border:none;
+  border-radius:8px;
+  font-weight:bold;
+  cursor:pointer;
+  color:white;
+}
+.primary{ background:#2563eb; }
+.danger{ background:#dc2626; }
+.submit{ background:#16a34a; }
+.info{ background:#7c3aed; }
+.orange{ background:#f59e0b; color:black; }
+.gray{ background:#475569; }
+
+.qbtn{
+  width:40px;
+  height:40px;
+  margin:4px;
+  border:none;
+  border-radius:6px;
+  background:#374151;
+  color:white;
+  cursor:pointer;
+}
+.attempted{ background:#f59e0b !important; }
+
+.rightAnswer{
+  background:#16a34a !important;
+}
+
+.wrongAnswer{
+  background:#dc2626 !important;
+}
+
+.hiddenPanel{
+  display:none;
+}
+
+.timer{
+  color:#facc15;
+  font-size:18px;
+  font-weight:bold;
+}
+
+#infoBox{
+  display:none;
+  margin-top:18px;
+  padding:15px;
+  border-radius:10px;
+  background:#0f172a;
+  border:1px solid #334155;
+  line-height:1.7;
+}
+
+ul{ padding-left:20px; }
+
+@media(max-width:768px){
+  .main{ flex-direction:column; }
+}
+</style>
+</head>
+<body>
+
+<div class="header">SSC CGL MOCK TEST (VOICE)</div>
+
+<div style="text-align:center;padding:10px;">
+⏱ Time Left: <span id="timer" class="timer">30:00</span>
+</div>
+
+<div class="main">
+
+  <div class="left">
+    <div class="card">
+
+      <h3 id="question"></h3>
+      <div id="options"></div>
+
+      <button class="primary" onclick="nextQ()">Save & Next</button>
+      <button class="danger" onclick="clearAns()">Clear</button>
+      <button class="submit" onclick="submitQuiz()">Submit</button>
+      <button class="info" onclick="showQuestionMeaning()">Meaning of Question</button>
+      <button class="orange" onclick="showOptionMeaning()">Option Meaning</button>
+      <button class="gray" onclick="hideInfo()">Hide Meaning</button>
+
+      <div id="infoBox"></div>
+      <div id="result"></div>
+
+    </div>
+  </div>
+
+  <div class="right">
+    <div class="card">
+      <h3>Questions</h3>
+
+      <button class="primary" onclick="togglePanel()">Show / Hide Panel</button>
+
+      <p id="stats">Attempted: 0 / 0</p>
+
+      <div id="panel"></div>
+    </div>
+  </div>
+
+</div>
+
+<audio id="clickSound" src="https://www.soundjay.com/buttons/sounds/button-16.mp3"></audio>
+<audio id="submitSound" src="https://www.soundjay.com/buttons/sounds/button-10.mp3"></audio>
+
+<script>
+ 
+ let questions = [
+
+ {
+q:"The emergency steps had been taken by the authorities before the storm hit.",
+
+opt:[
+"The authorities had taken the emergency steps before the storm hit.",
+"The storm was faced with emergency steps.",
+"The authorities took emergency steps.",
+"The emergency steps were taken before the storm hit."
+],
+
+ans:"The authorities had taken the emergency steps before the storm hit.",
+
+explainQ:"Matlab tufaan aane se pehle authorities ne emergency steps le liye the. Passive sentence ko active voice me badalna hai.",
+
+optMeaning:{
+"The authorities had taken the emergency steps before the storm hit.":"Past perfect active voice",
+"The storm was faced with emergency steps.":"Incorrect structure",
+"The authorities took emergency steps.":"Simple past tense",
+"The emergency steps were taken before the storm hit.":"Passive voice remains same"
+},
+
+ansExplain:"Correct answer 'The authorities had taken the emergency steps before the storm hit.' hai kyunki original sentence past perfect passive me hai, isliye active bhi past perfect me hoga."
+},
+
+{
+q:"All the entries must have been verified by the auditor before submission.",
+
+opt:[
+"All the entries are to be verified before submission.",
+"The auditor was verifying all entries before submission.",
+"The auditor must have verified all the entries before submission.",
+"All entries were verified by the auditor."
+],
+
+ans:"The auditor must have verified all the entries before submission.",
+
+explainQ:"Matlab submission se pehle auditor ne sabhi entries verify kar li hongi. Passive ko active me badalna hai.",
+
+optMeaning:{
+"All the entries are to be verified before submission.":"Passive future sense",
+"The auditor was verifying all entries before submission.":"Past continuous tense",
+"The auditor must have verified all the entries before submission.":"Correct modal perfect active voice",
+"All entries were verified by the auditor.":"Simple past passive"
+},
+
+ansExplain:"Correct answer 'The auditor must have verified all the entries before submission.' hai kyunki original sentence modal perfect passive structure me hai."
+},
+
+{
+q:"The royal sword is said to have been transferred to a new museum where it would have been preserved properly.",
+
+opt:[
+"Someone is said to transfer the royal sword to a new museum where they would have preserved it properly.",
+"Someone is said to have transferred the royal sword to a new museum which they would have preserved it properly.",
+"Someone is said to have transferred the royal sword to a new museum where they would preserve it properly.",
+"Someone is said to have transferred the royal sword to a new museum where they would have preserved it properly."
+],
+
+ans:"Someone is said to have transferred the royal sword to a new museum where they would have preserved it properly.",
+
+explainQ:"Matlab kaha jata hai ki royal sword ko naye museum me transfer kiya gaya tha jahan use properly preserve kiya gaya hota. Passive ko active me badalna hai.",
+
+optMeaning:{
+"Someone is said to transfer the royal sword to a new museum where they would have preserved it properly.":"Incorrect tense structure",
+"Someone is said to have transferred the royal sword to a new museum which they would have preserved it properly.":"Incorrect relative clause",
+"Someone is said to have transferred the royal sword to a new museum where they would preserve it properly.":"Wrong modal structure",
+"Someone is said to have transferred the royal sword to a new museum where they would have preserved it properly.":"Correct active voice"
+},
+
+ansExplain:"Correct answer 'Someone is said to have transferred the royal sword to a new museum where they would have preserved it properly.' hai kyunki ye original passive perfect structure ko correctly active me convert karta hai."
+},
+
+{
+q:"It is believed that the minister will announce the new reforms next week.",
+
+opt:[
+"People think the reforms have already been announced.",
+"People believe that the minister will announce the new reforms next week.",
+"The new reforms are announced by the minister.",
+"It was believed that the reforms would be announced."
+],
+
+ans:"People believe that the minister will announce the new reforms next week.",
+
+explainQ:"Matlab log maante hain ki minister agle hafte naye reforms announce karega. Passive ko active me badalna hai.",
+
+optMeaning:{
+"People think the reforms have already been announced.":"Present perfect meaning",
+"People believe that the minister will announce the new reforms next week.":"Correct active voice",
+"The new reforms are announced by the minister.":"Passive present tense",
+"It was believed that the reforms would be announced.":"Past passive structure"
+},
+
+ansExplain:"Correct answer 'People believe that the minister will announce the new reforms next week.' hai kyunki 'It is believed' ka active form 'People believe' hota hai."
+},
+
+{
+q:"People believe that the company will launch the new product before the end of this fiscal year.",
+
+opt:[
+"The company believes to launch the product before the end of the fiscal year.",
+"The new product is believed to be launched before the fiscal year ends.",
+"It has been believed that the new product will launch this year.",
+"It is believed that the company will launch the new product before the end of this fiscal year."
+],
+
+ans:"It is believed that the company will launch the new product before the end of this fiscal year.",
+
+explainQ:"Matlab log maante hain ki company fiscal year khatam hone se pehle new product launch karegi. Active ko passive me badalna hai.",
+
+optMeaning:{
+"The company believes to launch the product before the end of the fiscal year.":"Incorrect infinitive structure",
+"The new product is believed to be launched before the fiscal year ends.":"Passive but meaning slightly changed",
+"It has been believed that the new product will launch this year.":"Incorrect tense usage",
+"It is believed that the company will launch the new product before the end of this fiscal year.":"Correct passive voice"
+},
+
+ansExplain:"Correct answer 'It is believed that the company will launch the new product before the end of this fiscal year.' hai kyunki impersonal passive structure correctly use hua hai."
+},
+
+{
+q:"The chef will prepare the meal by noon.",
+
+opt:[
+"The meal will be prepared by the chef by noon.",
+"The chef will be prepared the meal.",
+"The meal would be prepared by noon.",
+"The meal will prepared by the chef by noon."
+],
+
+ans:"The meal will be prepared by the chef by noon.",
+
+explainQ:"Matlab chef dopahar tak meal prepare karega. Active ko passive me badalna hai.",
+
+optMeaning:{
+"The meal will be prepared by the chef by noon.":"Correct future passive voice",
+"The chef will be prepared the meal.":"Incorrect grammar",
+"The meal would be prepared by noon.":"Wrong modal tense",
+"The meal will prepared by the chef by noon.":"Missing auxiliary verb"
+},
+
+ansExplain:"Correct answer 'The meal will be prepared by the chef by noon.' hai kyunki future tense ka passive form 'will be + V3' hota hai."
+},
+
+{
+q:"The groceries are delivered to the house by the shopkeeper.",
+
+opt:[
+"The shopkeeper delivers the groceries to the house every evening.",
+"The groceries were delivered to the house by the shopkeeper.",
+"The shopkeeper had delivered the groceries to the house.",
+"The groceries are being delivered to the house every evening."
+],
+
+ans:"The shopkeeper delivers the groceries to the house every evening.",
+
+explainQ:"Matlab shopkeeper har shaam groceries ghar tak pahunchata hai. Passive ko active me badalna hai.",
+
+optMeaning:{
+"The shopkeeper delivers the groceries to the house every evening.":"Correct simple present active voice",
+"The groceries were delivered to the house by the shopkeeper.":"Past passive tense",
+"The shopkeeper had delivered the groceries to the house.":"Past perfect tense",
+"The groceries are being delivered to the house every evening.":"Present continuous passive"
+},
+
+ansExplain:"Correct answer 'The shopkeeper delivers the groceries to the house every evening.' hai kyunki original sentence simple present passive me hai."
+},
+
+{
+q:"The manager will approve the application.",
+
+opt:[
+"The application has been approved.",
+"The application will be approved by the manager.",
+"The application was being approved.",
+"The application is approved by the manager."
+],
+
+ans:"The application will be approved by the manager.",
+
+explainQ:"Matlab manager application approve karega. Active ko passive me badalna hai.",
+
+optMeaning:{
+"The application has been approved.":"Present perfect passive",
+"The application will be approved by the manager.":"Correct future passive voice",
+"The application was being approved.":"Past continuous passive",
+"The application is approved by the manager.":"Simple present passive"
+},
+
+ansExplain:"Correct answer 'The application will be approved by the manager.' hai kyunki future tense ka passive form 'will be + V3' hota hai."
+},
+
+{
+q:"The letters were delivered by the postman.",
+
+opt:[
+"The postman had delivered the letters.",
+"The postman delivers the letters.",
+"The postman has delivered the letters.",
+"The postman delivered the letters."
+],
+
+ans:"The postman delivered the letters.",
+
+explainQ:"Matlab postman ne letters deliver kiye the. Passive ko active me badalna hai.",
+
+optMeaning:{
+"The postman had delivered the letters.":"Past perfect tense",
+"The postman delivers the letters.":"Simple present tense",
+"The postman has delivered the letters.":"Present perfect tense",
+"The postman delivered the letters.":"Correct simple past active voice"
+},
+
+ansExplain:"Correct answer 'The postman delivered the letters.' hai kyunki original sentence simple past passive me hai."
+},
+
+{
+q:"The house is cleaned by her every morning before breakfast.",
+
+opt:[
+"She is cleaning the house every morning before breakfast.",
+"She has cleaned the house every morning before breakfast.",
+"She cleans the house every morning before breakfast.",
+"She will clean the house every morning before breakfast."
+],
+
+ans:"She cleans the house every morning before breakfast.",
+
+explainQ:"Matlab woh har subah breakfast se pehle ghar saaf karti hai. Passive ko active me badalna hai.",
+
+optMeaning:{
+"She is cleaning the house every morning before breakfast.":"Present continuous tense",
+"She has cleaned the house every morning before breakfast.":"Present perfect tense",
+"She cleans the house every morning before breakfast.":"Correct simple present active voice",
+"She will clean the house every morning before breakfast.":"Future tense"
+},
+
+ansExplain:"Correct answer 'She cleans the house every morning before breakfast.' hai kyunki original sentence simple present passive me hai."
+},
+{
+q:"The hall is being decorated by the staff.",
+
+opt:[
+"The staff is decorated by the hall.",
+"The hall has decorated the staff.",
+"The staff decorating the hall.",
+"The staff is decorating the hall."
+],
+
+ans:"The staff is decorating the hall.",
+
+explainQ:"Matlab staff hall ko decorate kar raha hai. Passive sentence ko active voice me badalna hai.",
+
+optMeaning:{
+"The staff is decorated by the hall.":"Incorrect passive structure",
+"The hall has decorated the staff.":"Wrong meaning and tense",
+"The staff decorating the hall.":"Incorrect grammar",
+"The staff is decorating the hall.":"Correct present continuous active voice"
+},
+
+ansExplain:"Correct answer 'The staff is decorating the hall.' hai kyunki original sentence present continuous passive me hai."
+},
+
+{
+q:"They serve food to the guests.",
+
+opt:[
+"Food is served to the guests by them.",
+"Food was served to the guests.",
+"Food is being served by them.",
+"Food has served by them."
+],
+
+ans:"Food is served to the guests by them.",
+
+explainQ:"Matlab ve guests ko food serve karte hain. Active ko passive me badalna hai.",
+
+optMeaning:{
+"Food is served to the guests by them.":"Correct simple present passive voice",
+"Food was served to the guests.":"Simple past passive",
+"Food is being served by them.":"Present continuous passive",
+"Food has served by them.":"Incorrect grammar"
+},
+
+ansExplain:"Correct answer 'Food is served to the guests by them.' hai kyunki simple present tense ka passive 'is/am/are + V3' hota hai."
+},
+
+{
+q:"They can deliver the goods tomorrow.",
+
+opt:[
+"The goods can be being delivered tomorrow.",
+"The goods shall be delivering tomorrow.",
+"The goods can deliver tomorrow.",
+"The goods can be delivered tomorrow."
+],
+
+ans:"The goods can be delivered tomorrow.",
+
+explainQ:"Matlab ve kal goods deliver kar sakte hain. Active ko passive me badalna hai.",
+
+optMeaning:{
+"The goods can be being delivered tomorrow.":"Incorrect passive structure",
+"The goods shall be delivering tomorrow.":"Incorrect grammar",
+"The goods can deliver tomorrow.":"Missing passive form",
+"The goods can be delivered tomorrow.":"Correct modal passive voice"
+},
+
+ansExplain:"Correct answer 'The goods can be delivered tomorrow.' hai kyunki modal passive structure 'can be + V3' hota hai."
+},
+
+{
+q:"A decision will have been taken by the committee.",
+
+opt:[
+"The committee will take a decision.",
+"The committee will have taken a decision.",
+"The committee took a decision.",
+"The committee has taken a decision."
+],
+
+ans:"The committee will have taken a decision.",
+
+explainQ:"Matlab committee decision le chuki hogi. Passive ko active me badalna hai.",
+
+optMeaning:{
+"The committee will take a decision.":"Simple future tense",
+"The committee will have taken a decision.":"Correct future perfect active voice",
+"The committee took a decision.":"Simple past tense",
+"The committee has taken a decision.":"Present perfect tense"
+},
+
+ansExplain:"Correct answer 'The committee will have taken a decision.' hai kyunki original sentence future perfect passive me hai."
+},
+
+{
+q:"The doctor prescribed the medicine.",
+
+opt:[
+"The medicine is prescribed.",
+"The medicine has been prescribed.",
+"The medicine had been prescribing.",
+"The medicine was prescribed by the doctor."
+],
+
+ans:"The medicine was prescribed by the doctor.",
+
+explainQ:"Matlab doctor ne medicine prescribe ki thi. Active ko passive me badalna hai.",
+
+optMeaning:{
+"The medicine is prescribed.":"Simple present passive",
+"The medicine has been prescribed.":"Present perfect passive",
+"The medicine had been prescribing.":"Incorrect grammar",
+"The medicine was prescribed by the doctor.":"Correct simple past passive voice"
+},
+
+ansExplain:"Correct answer 'The medicine was prescribed by the doctor.' hai kyunki original sentence simple past tense me hai."
+},
+
+{
+q:"It is going to be constructed by them within a few weeks.",
+
+opt:[
+"They are going to construct it with a few weeks.",
+"They are going to construct it within a few weeks.",
+"They are going to construct something within a few weeks.",
+"They are going to constructed it within a few weeks."
+],
+
+ans:"They are going to construct it within a few weeks.",
+
+explainQ:"Matlab ve kuch hafton ke andar ise construct karne wale hain. Passive ko active me badalna hai.",
+
+optMeaning:{
+"They are going to construct it with a few weeks.":"Incorrect preposition",
+"They are going to construct it within a few weeks.":"Correct active voice",
+"They are going to construct something within a few weeks.":"Vague object",
+"They are going to constructed it within a few weeks.":"Incorrect verb form"
+},
+
+ansExplain:"Correct answer 'They are going to construct it within a few weeks.' hai kyunki original sentence future intention passive structure me hai."
+},
+
+{
+q:"The hungry dog was gently fed by the owner.",
+
+opt:[
+"The owner gently fed up the hungry dog.",
+"The owner fed the hungry dog.",
+"The owner gently fed the hungry dog.",
+"The owner gently feeding the hungry dog."
+],
+
+ans:"The owner gently fed the hungry dog.",
+
+explainQ:"Matlab owner ne bhookhe kutte ko pyaar se khana khilaya. Passive ko active me badalna hai.",
+
+optMeaning:{
+"The owner gently fed up the hungry dog.":"Incorrect phrasal verb usage",
+"The owner fed the hungry dog.":"Meaning incomplete",
+"The owner gently fed the hungry dog.":"Correct simple past active voice",
+"The owner gently feeding the hungry dog.":"Incorrect grammar"
+},
+
+ansExplain:"Correct answer 'The owner gently fed the hungry dog.' hai kyunki original sentence simple past passive me hai."
+},
+
+{
+q:"The editorial is written by Mamatha.",
+
+opt:[
+"Mamatha has writing the editorial.",
+"Mamatha writes the editorial.",
+"Mamatha is writes the editorial.",
+"Mamatha writing the editorial."
+],
+
+ans:"Mamatha writes the editorial.",
+
+explainQ:"Matlab Mamatha editorial likhti hai. Passive ko active me badalna hai.",
+
+optMeaning:{
+"Mamatha has writing the editorial.":"Incorrect grammar",
+"Mamatha writes the editorial.":"Correct simple present active voice",
+"Mamatha is writes the editorial.":"Incorrect auxiliary usage",
+"Mamatha writing the editorial.":"Incomplete sentence"
+},
+
+ansExplain:"Correct answer 'Mamatha writes the editorial.' hai kyunki original sentence simple present passive me hai."
+},
+
+{
+q:"The truth must be told by you.",
+
+opt:[
+"You must have told the truth.",
+"You ought to tell the truth.",
+"You must be telling the truth.",
+"You must tell the truth."
+],
+
+ans:"You must tell the truth.",
+
+explainQ:"Matlab tumhe sach bolna chahiye. Passive ko active me badalna hai.",
+
+optMeaning:{
+"You must have told the truth.":"Past assumption meaning",
+"You ought to tell the truth.":"Different modal meaning",
+"You must be telling the truth.":"Continuous meaning",
+"You must tell the truth.":"Correct modal active voice"
+},
+
+ansExplain:"Correct answer 'You must tell the truth.' hai kyunki modal passive ka active form 'must + V1' hota hai."
+},
+
+{
+q:"The tree was felled by the farmer.",
+
+opt:[
+"The farmer has felled the tree.",
+"The farmer fell from the tree.",
+"The farmer fell the tree.",
+"The farmer felled the tree."
+],
+
+ans:"The farmer felled the tree.",
+
+explainQ:"Matlab kisaan ne ped kaat diya tha. Passive ko active me badalna hai.",
+
+optMeaning:{
+"The farmer has felled the tree.":"Present perfect tense",
+"The farmer fell from the tree.":"Different meaning",
+"The farmer fell the tree.":"Incorrect verb usage",
+"The farmer felled the tree.":"Correct simple past active voice"
+},
+
+ansExplain:"Correct answer 'The farmer felled the tree.' hai kyunki original sentence simple past passive me hai."
+}
+
+];
+
+
+
+
+let current=0;
+let answers={};
+let time=1800;
+let interval;
+let submitted=false;
+
+function playSound(id){
+  document.getElementById(id).play();
+}
+
+function updateStats(){
+  let attempted = Object.keys(answers).length;
+  document.getElementById("stats").innerText =
+    `Attempted: ${attempted} / ${questions.length}`;
+}
+
+function loadQ(){
+  let q=questions[current];
+  document.getElementById("question").innerText="Q"+(current+1)+". "+q.q;
+
+  let optDiv=document.getElementById("options");
+  optDiv.innerHTML="";
+
+  q.opt.forEach(o=>{
+    let d=document.createElement("div");
+    d.className="option";
+    d.innerText=o;
+
+    if(answers[current]==o) d.classList.add("selected");
+
+    d.onclick=()=>{
+      if(submitted) return;
+
+      playSound("clickSound");
+      answers[current]=o;
+
+      document.querySelectorAll(".option")
+      .forEach(x=>x.classList.remove("selected"));
+
+      d.classList.add("selected");
+      document.getElementById("btn"+current).classList.add("attempted");
+
+      updateStats();
+    };
+
+    optDiv.appendChild(d);
+  });
+
+  if(submitted) review();
+}
+
+function showQuestionMeaning(){
+  let q=questions[current];
+  let box=document.getElementById("infoBox");
+  box.style.display="block";
+  box.innerHTML=`
+    <h3 style="color:#facc15;">Meaning of Question</h3>
+    <p>${q.explainQ}</p>
+  `;
+}
+
+function showOptionMeaning(){
+  let q=questions[current];
+  let box=document.getElementById("infoBox");
+  box.style.display="block";
+
+  box.innerHTML=`
+    <h3 style="color:#facc15;">Option Meaning</h3>
+    <ul>
+      ${q.opt.map(o=>`<li><b>${o}</b> → ${q.optMeaning[o]}</li>`).join("")}
+    </ul>
+  `;
+}
+
+function hideInfo(){
+  document.getElementById("infoBox").style.display="none";
+}
+
+function togglePanel(){
+  document.getElementById("panel").classList.toggle("hiddenPanel");
+}
+
+function review(){
+  let q=questions[current];
+
+  document.querySelectorAll(".option").forEach(opt=>{
+    opt.classList.remove("selected");
+
+    if(opt.innerText===q.ans){
+      opt.classList.add("correct");
+    }
+
+    if(
+      answers[current] &&
+      answers[current]!==q.ans &&
+      opt.innerText===answers[current]
+    ){
+      opt.classList.add("wrong");
+    }
+  });
+
+  let box=document.getElementById("infoBox");
+  box.style.display="block";
+  box.innerHTML=`
+    <h3 style="color:#22c55e;">Correct Answer</h3>
+    <p><b>Answer:</b> ${q.ans}</p>
+    <p>${q.ansExplain}</p>
+  `;
+}
+
+function createPanel(){
+  let p=document.getElementById("panel");
+
+  questions.forEach((_,i)=>{
+    let b=document.createElement("button");
+    b.innerText=i+1;
+    b.className="qbtn";
+    b.id="btn"+i;
+
+    b.onclick=()=>{
+      current=i;
+      loadQ();
+    };
+
+    p.appendChild(b);
+  });
+
+  updateStats();
+}
+
+function nextQ(){
+  if(current<questions.length-1){
+    current++;
+    loadQ();
+  }else{
+    submitQuiz();
+  }
+}
+
+function clearAns(){
+  if(!submitted){
+    delete answers[current];
+    document.getElementById("btn"+current).classList.remove("attempted");
+    updateStats();
+    loadQ();
+  }
+}
+
+function submitQuiz(){
+  submitted=true;
+  playSound("submitSound");
+  clearInterval(interval);
+
+  let c=0,w=0;
+
+  questions.forEach((q,i)=>{
+    let btn=document.getElementById("btn"+i);
+
+    if(answers[i]===q.ans){
+      c++;
+      btn.classList.add("rightAnswer");
+    }
+    else if(answers[i]){
+      w++;
+      btn.classList.add("wrongAnswer");
+    }
+  });
+
+  let score=c-(w*0.25);
+  let percent=(score/questions.length)*100;
+
+  document.getElementById("result").innerHTML=`
+    <h3>Score: ${score}</h3>
+    <p>Correct: ${c} | Wrong: ${w}</p>
+    <p>Percent: ${percent.toFixed(2)}%</p>
+  `;
+
+  loadQ();
+}
+
+function timerRun(){
+  interval=setInterval(()=>{
+    time--;
+
+    let m=Math.floor(time/60);
+    let s=time%60;
+
+    document.getElementById("timer").innerText=
+      `${m}:${s<10?"0":s}`;
+
+    if(time<=0) submitQuiz();
+  },1000);
+}
+
+createPanel();
+loadQ();
+timerRun();
+
+</script>
+</body>
+</html>

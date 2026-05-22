@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>SSC CGL MOCK TEST (VOICE)</title>
+
+<style>
+body{
+  margin:0;
+  font-family:Arial;
+  background:#0b1220;
+  color:white;
+}
+.header{
+  text-align:center;
+  padding:15px;
+  background:#dc2626;
+  font-size:20px;
+  font-weight:bold;
+}
+.main{
+  display:flex;
+  flex-wrap:wrap;
+  width:95%;
+  margin:auto;
+}
+.left{ flex:2; }
+.right{ flex:1; }
+
+.card{
+  background:#111827;
+  padding:15px;
+  border-radius:12px;
+  margin:10px;
+  box-shadow:0 0 15px rgba(0,0,0,.3);
+}
+
+.option{
+  padding:12px;
+  margin:8px 0;
+  border-radius:8px;
+  background:#1f2937;
+  cursor:pointer;
+  transition:.2s;
+}
+.option:hover{ background:#374151; }
+
+.selected{ background:#2563eb !important; }
+.correct{ background:#16a34a !important; }
+.wrong{ background:#dc2626 !important; }
+
+button{
+  padding:10px 14px;
+  margin:5px;
+  border:none;
+  border-radius:8px;
+  font-weight:bold;
+  cursor:pointer;
+  color:white;
+}
+.primary{ background:#2563eb; }
+.danger{ background:#dc2626; }
+.submit{ background:#16a34a; }
+.info{ background:#7c3aed; }
+.orange{ background:#f59e0b; color:black; }
+.gray{ background:#475569; }
+
+.qbtn{
+  width:40px;
+  height:40px;
+  margin:4px;
+  border:none;
+  border-radius:6px;
+  background:#374151;
+  color:white;
+  cursor:pointer;
+}
+.attempted{ background:#f59e0b !important; }
+
+.rightAnswer{
+  background:#16a34a !important;
+}
+
+.wrongAnswer{
+  background:#dc2626 !important;
+}
+
+.hiddenPanel{
+  display:none;
+}
+
+.timer{
+  color:#facc15;
+  font-size:18px;
+  font-weight:bold;
+}
+
+#infoBox{
+  display:none;
+  margin-top:18px;
+  padding:15px;
+  border-radius:10px;
+  background:#0f172a;
+  border:1px solid #334155;
+  line-height:1.7;
+}
+
+ul{ padding-left:20px; }
+
+@media(max-width:768px){
+  .main{ flex-direction:column; }
+}
+</style>
+</head>
+<body>
+
+<div class="header">SSC CGL MOCK TEST (VOICE)</div>
+
+<div style="text-align:center;padding:10px;">
+⏱ Time Left: <span id="timer" class="timer">30:00</span>
+</div>
+
+<div class="main">
+
+  <div class="left">
+    <div class="card">
+
+      <h3 id="question"></h3>
+      <div id="options"></div>
+
+      <button class="primary" onclick="nextQ()">Save & Next</button>
+      <button class="danger" onclick="clearAns()">Clear</button>
+      <button class="submit" onclick="submitQuiz()">Submit</button>
+      <button class="info" onclick="showQuestionMeaning()">Meaning of Question</button>
+      <button class="orange" onclick="showOptionMeaning()">Option Meaning</button>
+      <button class="gray" onclick="hideInfo()">Hide Meaning</button>
+
+      <div id="infoBox"></div>
+      <div id="result"></div>
+
+    </div>
+  </div>
+
+  <div class="right">
+    <div class="card">
+      <h3>Questions</h3>
+
+      <button class="primary" onclick="togglePanel()">Show / Hide Panel</button>
+
+      <p id="stats">Attempted: 0 / 0</p>
+
+      <div id="panel"></div>
+    </div>
+  </div>
+
+</div>
+
+<audio id="clickSound" src="https://www.soundjay.com/buttons/sounds/button-16.mp3"></audio>
+<audio id="submitSound" src="https://www.soundjay.com/buttons/sounds/button-10.mp3"></audio>
+
+<script>
+ 
+ let questions = [
+
+ {
+q:"The homework is being checked by the teacher.",
+
+opt:[
+"The teacher is checking the homework.",
+"The teacher was checking the homework.",
+"The teacher checks the homework.",
+"The teacher has checked the homework."
+],
+
+ans:"The teacher is checking the homework.",
+
+explainQ:"Matlab teacher homework check kar raha hai. Passive sentence ko active voice me badalna hai.",
+
+optMeaning:{
+"The teacher is checking the homework.":"Correct present continuous active voice",
+"The teacher was checking the homework.":"Past continuous tense",
+"The teacher checks the homework.":"Simple present tense",
+"The teacher has checked the homework.":"Present perfect tense"
+},
+
+ansExplain:"Correct answer 'The teacher is checking the homework.' hai kyunki original sentence present continuous passive me hai."
+},
+
+{
+q:"The committee had rejected the proposal.",
+
+opt:[
+"The proposal had been rejected by the committee.",
+"The proposal was rejecting.",
+"The proposal was rejected by the committee.",
+"The proposal is rejected."
+],
+
+ans:"The proposal had been rejected by the committee.",
+
+explainQ:"Matlab committee ne proposal reject kar diya tha. Active ko passive me badalna hai.",
+
+optMeaning:{
+"The proposal had been rejected by the committee.":"Correct past perfect passive voice",
+"The proposal was rejecting.":"Incorrect grammar",
+"The proposal was rejected by the committee.":"Simple past passive",
+"The proposal is rejected.":"Simple present passive"
+},
+
+ansExplain:"Correct answer 'The proposal had been rejected by the committee.' hai kyunki original sentence past perfect tense me hai."
+},
+
+{
+q:"Was the culprit being chased by the police?",
+
+opt:[
+"Had the police chased the culprit?",
+"Did the police chase the culprit?",
+"Was the police chasing the culprit?",
+"Is the police chasing the culprit?"
+],
+
+ans:"Was the police chasing the culprit?",
+
+explainQ:"Matlab police culprit ka peecha kar rahi thi kya? Passive ko active voice me badalna hai.",
+
+optMeaning:{
+"Had the police chased the culprit?":"Past perfect tense",
+"Did the police chase the culprit?":"Simple past tense",
+"Was the police chasing the culprit?":"Correct past continuous active voice",
+"Is the police chasing the culprit?":"Present continuous tense"
+},
+
+ansExplain:"Correct answer 'Was the police chasing the culprit?' hai kyunki original sentence past continuous passive me hai."
+},
+
+{
+q:"This error could have been avoided by careful planning.",
+
+opt:[
+"This error could be avoided by careful planning.",
+"Someone could have avoided this error.",
+"This error could not have been made.",
+"Careful planning could have avoided this error."
+],
+
+ans:"Someone could have avoided this error.",
+
+explainQ:"Matlab careful planning se is error ko avoid kiya ja sakta tha. Passive ko active voice me badalna hai.",
+
+optMeaning:{
+"This error could be avoided by careful planning.":"Passive voice hi hai",
+"Someone could have avoided this error.":"Correct active voice",
+"This error could not have been made.":"Different meaning",
+"Careful planning could have avoided this error.":"Incorrect subject usage"
+},
+
+ansExplain:"Correct answer 'Someone could have avoided this error.' hai kyunki modal perfect passive ka active form 'could have + V3' hota hai."
+},
+
+{
+q:"The satellite has been launched successfully by ISRO.",
+
+opt:[
+"ISRO have launched the satellite successfully.",
+"ISRO has launched the satellite successfully.",
+"ISRO has launch the satellite successfully.",
+"ISRO has launched the satellite successful."
+],
+
+ans:"ISRO has launched the satellite successfully.",
+
+explainQ:"Matlab ISRO ne satellite successfully launch kiya hai. Passive ko active voice me badalna hai.",
+
+optMeaning:{
+"ISRO have launched the satellite successfully.":"Incorrect auxiliary verb",
+"ISRO has launched the satellite successfully.":"Correct present perfect active voice",
+"ISRO has launch the satellite successfully.":"Incorrect verb form",
+"ISRO has launched the satellite successful.":"Incorrect adverb usage"
+},
+
+ansExplain:"Correct answer 'ISRO has launched the satellite successfully.' hai kyunki original sentence present perfect passive me hai."
+},
+
+{
+q:"All the books had been neatly arranged on the shelves by my grandfather.",
+
+opt:[
+"My grand father has neatly arranged all the books on the shelves.",
+"My grand father had arranged all the books on the shelves.",
+"My grand father have neatly arranged all the books on the shelves.",
+"My grand father had neatly arranged all the books on the shelves."
+],
+
+ans:"My grand father had neatly arranged all the books on the shelves.",
+
+explainQ:"Matlab grandfather ne books ko shelves par neatly arrange kiya tha. Passive ko active voice me badalna hai.",
+
+optMeaning:{
+"My grand father has neatly arranged all the books on the shelves.":"Present perfect tense",
+"My grand father had arranged all the books on the shelves.":"Meaning incomplete",
+"My grand father have neatly arranged all the books on the shelves.":"Incorrect grammar",
+"My grand father had neatly arranged all the books on the shelves.":"Correct past perfect active voice"
+},
+
+ansExplain:"Correct answer 'My grand father had neatly arranged all the books on the shelves.' hai kyunki original sentence past perfect passive me hai."
+},
+
+{
+q:"The bill was passed in the parliament.",
+
+opt:[
+"The members of the parliament passed the bill in the parliament.",
+"The parliament passed the bill.",
+"The bill has passed in the parliament.",
+"They have passed the bill in the parliament."
+],
+
+ans:"The parliament passed the bill.",
+
+explainQ:"Matlab parliament me bill pass hua tha. Passive ko active voice me badalna hai.",
+
+optMeaning:{
+"The members of the parliament passed the bill in the parliament.":"Correct but unnecessarily lengthy",
+"The parliament passed the bill.":"Correct simple past active voice",
+"The bill has passed in the parliament.":"Incorrect tense",
+"They have passed the bill in the parliament.":"Present perfect tense"
+},
+
+ansExplain:"Correct answer 'The parliament passed the bill.' hai kyunki original sentence simple past passive me hai."
+},
+
+{
+q:"The preliminary results have been officially announced by the matriculation board.",
+
+opt:[
+"The matriculation board has officially announcing the preliminary results.",
+"The matriculation board has officially announced the final results.",
+"The matriculation board will has officially announced the preliminary results.",
+"The matriculation board has officially announced the preliminary results."
+],
+
+ans:"The matriculation board has officially announced the preliminary results.",
+
+explainQ:"Matlab matriculation board ne preliminary results officially announce kiye hain. Passive ko active voice me badalna hai.",
+
+optMeaning:{
+"The matriculation board has officially announcing the preliminary results.":"Incorrect grammar",
+"The matriculation board has officially announced the final results.":"Wrong object",
+"The matriculation board will has officially announced the preliminary results.":"Incorrect auxiliary usage",
+"The matriculation board has officially announced the preliminary results.":"Correct present perfect active voice"
+},
+
+ansExplain:"Correct answer 'The matriculation board has officially announced the preliminary results.' hai kyunki original sentence present perfect passive me hai."
+},
+
+{
+q:"The glass was broken.",
+
+opt:[
+"No one broke the glass.",
+"Someone broke the glass.",
+"He broken the glass.",
+"He broke the glass."
+],
+
+ans:"Someone broke the glass.",
+
+explainQ:"Matlab glass toot gaya tha. Passive ko active voice me badalna hai aur doer unknown hai.",
+
+optMeaning:{
+"No one broke the glass.":"Opposite meaning",
+"Someone broke the glass.":"Correct simple past active voice",
+"He broken the glass.":"Incorrect grammar",
+"He broke the glass.":"Specific subject not given in original sentence"
+},
+
+ansExplain:"Correct answer 'Someone broke the glass.' hai kyunki passive sentence me doer unknown tha."
+},
+
+{
+q:"He had lost the keys before the meeting.",
+
+opt:[
+"The keys had lost before the meeting.",
+"The keys has been lost.",
+"The keys had been lost by him before the meeting.",
+"The keys were lost by him."
+],
+
+ans:"The keys had been lost by him before the meeting.",
+
+explainQ:"Matlab usne meeting se pehle keys kho di thi. Active ko passive me badalna hai.",
+
+optMeaning:{
+"The keys had lost before the meeting.":"Incorrect grammar",
+"The keys has been lost.":"Incorrect tense and auxiliary",
+"The keys had been lost by him before the meeting.":"Correct past perfect passive voice",
+"The keys were lost by him.":"Simple past passive"
+},
+
+ansExplain:"Correct answer 'The keys had been lost by him before the meeting.' hai kyunki original sentence past perfect tense me hai."
+},
+
+{
+q:"He helps the poor.",
+
+opt:[
+"The poor are helped by him.",
+"The poor were helped by him.",
+"The poor had been helped.",
+"The poor have helped."
+],
+
+ans:"The poor are helped by him.",
+
+explainQ:"Matlab vah garibon ki madad karta hai. Active ko passive me badalna hai.",
+
+optMeaning:{
+"The poor are helped by him.":"Correct simple present passive voice",
+"The poor were helped by him.":"Simple past passive",
+"The poor had been helped.":"Past perfect passive",
+"The poor have helped.":"Incorrect meaning"
+},
+
+ansExplain:"Correct answer 'The poor are helped by him.' hai kyunki original sentence simple present tense me hai."
+},
+
+{
+q:"The damaged road will be repaired by the municipality.",
+
+opt:[
+"The municipality will have begin repairing the damaged road.",
+"The municipality will begining repairing the damaged road.",
+"The municipality is begin repairing the damaged road.",
+"The municipality will begin repairing the damaged road."
+],
+
+ans:"The municipality will begin repairing the damaged road.",
+
+explainQ:"Matlab municipality damaged road ko repair karna shuru karegi. Passive ko active voice me badalna hai.",
+
+optMeaning:{
+"The municipality will have begin repairing the damaged road.":"Incorrect verb form",
+"The municipality will begining repairing the damaged road.":"Incorrect grammar",
+"The municipality is begin repairing the damaged road.":"Incorrect auxiliary usage",
+"The municipality will begin repairing the damaged road.":"Correct future active voice"
+},
+
+ansExplain:"Correct answer 'The municipality will begin repairing the damaged road.' hai kyunki original sentence future passive structure me hai."
+},
+
+{
+q:"Someone could have been using this password.",
+
+opt:[
+"This password could have been being used.",
+"This password could be used.",
+"This password could have been used.",
+"This password can be being used."
+],
+
+ans:"This password could have been used.",
+
+explainQ:"Matlab kisi ne shayad is password ka use kiya hoga. Active ko passive me badalna hai.",
+
+optMeaning:{
+"This password could have been being used.":"Incorrect passive structure",
+"This password could be used.":"Different meaning",
+"This password could have been used.":"Correct modal perfect passive voice",
+"This password can be being used.":"Incorrect grammar"
+},
+
+ansExplain:"Correct answer 'This password could have been used.' hai kyunki modal perfect passive structure 'could have been + V3' hota hai."
+},
+
+{
+q:"How beautifully has the picture been drawn by the artist!",
+
+opt:[
+"How beautifully has the artist been drawn by the picture!",
+"How beautifully has the artist been drew the picture!",
+"How beautifully has the artist drew the picture!",
+"How beautifully has the artist drawn the picture!"
+],
+
+ans:"How beautifully has the artist drawn the picture!",
+
+explainQ:"Matlab artist ne picture bahut beautifully draw ki hai. Passive ko active voice me badalna hai.",
+
+optMeaning:{
+"How beautifully has the artist been drawn by the picture!":"Incorrect meaning",
+"How beautifully has the artist been drew the picture!":"Incorrect grammar",
+"How beautifully has the artist drew the picture!":"Incorrect verb form",
+"How beautifully has the artist drawn the picture!":"Correct present perfect active voice"
+},
+
+ansExplain:"Correct answer 'How beautifully has the artist drawn the picture!' hai kyunki original sentence present perfect passive me hai."
+},
+
+{
+q:"Was the novel written by her?",
+
+opt:[
+"Was she writing the novel?",
+"Is she writing the novel?",
+"Did she write the novel?",
+"Has she written the novel?"
+],
+
+ans:"Did she write the novel?",
+
+explainQ:"Matlab kya usne novel likha tha? Passive ko active voice me badalna hai.",
+
+optMeaning:{
+"Was she writing the novel?":"Past continuous tense",
+"Is she writing the novel?":"Present continuous tense",
+"Did she write the novel?":"Correct simple past active voice",
+"Has she written the novel?":"Present perfect tense"
+},
+
+ansExplain:"Correct answer 'Did she write the novel?' hai kyunki original sentence simple past passive me hai."
+},
+
+{
+q:"The temple has been visited by thousands of pilgrims.",
+
+opt:[
+"Thousands of pilgrims were visiting the temple.",
+"Thousands of pilgrims have visited the temple.",
+"Thousands of pilgrims are visiting the temple.",
+"Thousands of pilgrims had visited the temple."
+],
+
+ans:"Thousands of pilgrims have visited the temple.",
+
+explainQ:"Matlab hazaron pilgrims temple visit kar chuke hain. Passive ko active voice me badalna hai.",
+
+optMeaning:{
+"Thousands of pilgrims were visiting the temple.":"Past continuous tense",
+"Thousands of pilgrims have visited the temple.":"Correct present perfect active voice",
+"Thousands of pilgrims are visiting the temple.":"Present continuous tense",
+"Thousands of pilgrims had visited the temple.":"Past perfect tense"
+},
+
+ansExplain:"Correct answer 'Thousands of pilgrims have visited the temple.' hai kyunki original sentence present perfect passive me hai."
+},
+
+{
+q:"She may have told them the truth.",
+
+opt:[
+"The truth may have told to them.",
+"The truth may have been told to them.",
+"The truth may told them.",
+"The truth has been told."
+],
+
+ans:"The truth may have been told to them.",
+
+explainQ:"Matlab shayad usne unhe sach bata diya hoga. Active ko passive me badalna hai.",
+
+optMeaning:{
+"The truth may have told to them.":"Incorrect grammar",
+"The truth may have been told to them.":"Correct modal perfect passive voice",
+"The truth may told them.":"Incorrect structure",
+"The truth has been told.":"Different tense"
+},
+
+ansExplain:"Correct answer 'The truth may have been told to them.' hai kyunki modal perfect passive structure 'may have been + V3' hota hai."
+}
+
+];
+
+
+
+
+let current=0;
+let answers={};
+let time=1800;
+let interval;
+let submitted=false;
+
+function playSound(id){
+  document.getElementById(id).play();
+}
+
+function updateStats(){
+  let attempted = Object.keys(answers).length;
+  document.getElementById("stats").innerText =
+    `Attempted: ${attempted} / ${questions.length}`;
+}
+
+function loadQ(){
+  let q=questions[current];
+  document.getElementById("question").innerText="Q"+(current+1)+". "+q.q;
+
+  let optDiv=document.getElementById("options");
+  optDiv.innerHTML="";
+
+  q.opt.forEach(o=>{
+    let d=document.createElement("div");
+    d.className="option";
+    d.innerText=o;
+
+    if(answers[current]==o) d.classList.add("selected");
+
+    d.onclick=()=>{
+      if(submitted) return;
+
+      playSound("clickSound");
+      answers[current]=o;
+
+      document.querySelectorAll(".option")
+      .forEach(x=>x.classList.remove("selected"));
+
+      d.classList.add("selected");
+      document.getElementById("btn"+current).classList.add("attempted");
+
+      updateStats();
+    };
+
+    optDiv.appendChild(d);
+  });
+
+  if(submitted) review();
+}
+
+function showQuestionMeaning(){
+  let q=questions[current];
+  let box=document.getElementById("infoBox");
+  box.style.display="block";
+  box.innerHTML=`
+    <h3 style="color:#facc15;">Meaning of Question</h3>
+    <p>${q.explainQ}</p>
+  `;
+}
+
+function showOptionMeaning(){
+  let q=questions[current];
+  let box=document.getElementById("infoBox");
+  box.style.display="block";
+
+  box.innerHTML=`
+    <h3 style="color:#facc15;">Option Meaning</h3>
+    <ul>
+      ${q.opt.map(o=>`<li><b>${o}</b> → ${q.optMeaning[o]}</li>`).join("")}
+    </ul>
+  `;
+}
+
+function hideInfo(){
+  document.getElementById("infoBox").style.display="none";
+}
+
+function togglePanel(){
+  document.getElementById("panel").classList.toggle("hiddenPanel");
+}
+
+function review(){
+  let q=questions[current];
+
+  document.querySelectorAll(".option").forEach(opt=>{
+    opt.classList.remove("selected");
+
+    if(opt.innerText===q.ans){
+      opt.classList.add("correct");
+    }
+
+    if(
+      answers[current] &&
+      answers[current]!==q.ans &&
+      opt.innerText===answers[current]
+    ){
+      opt.classList.add("wrong");
+    }
+  });
+
+  let box=document.getElementById("infoBox");
+  box.style.display="block";
+  box.innerHTML=`
+    <h3 style="color:#22c55e;">Correct Answer</h3>
+    <p><b>Answer:</b> ${q.ans}</p>
+    <p>${q.ansExplain}</p>
+  `;
+}
+
+function createPanel(){
+  let p=document.getElementById("panel");
+
+  questions.forEach((_,i)=>{
+    let b=document.createElement("button");
+    b.innerText=i+1;
+    b.className="qbtn";
+    b.id="btn"+i;
+
+    b.onclick=()=>{
+      current=i;
+      loadQ();
+    };
+
+    p.appendChild(b);
+  });
+
+  updateStats();
+}
+
+function nextQ(){
+  if(current<questions.length-1){
+    current++;
+    loadQ();
+  }else{
+    submitQuiz();
+  }
+}
+
+function clearAns(){
+  if(!submitted){
+    delete answers[current];
+    document.getElementById("btn"+current).classList.remove("attempted");
+    updateStats();
+    loadQ();
+  }
+}
+
+function submitQuiz(){
+  submitted=true;
+  playSound("submitSound");
+  clearInterval(interval);
+
+  let c=0,w=0;
+
+  questions.forEach((q,i)=>{
+    let btn=document.getElementById("btn"+i);
+
+    if(answers[i]===q.ans){
+      c++;
+      btn.classList.add("rightAnswer");
+    }
+    else if(answers[i]){
+      w++;
+      btn.classList.add("wrongAnswer");
+    }
+  });
+
+  let score=c-(w*0.25);
+  let percent=(score/questions.length)*100;
+
+  document.getElementById("result").innerHTML=`
+    <h3>Score: ${score}</h3>
+    <p>Correct: ${c} | Wrong: ${w}</p>
+    <p>Percent: ${percent.toFixed(2)}%</p>
+  `;
+
+  loadQ();
+}
+
+function timerRun(){
+  interval=setInterval(()=>{
+    time--;
+
+    let m=Math.floor(time/60);
+    let s=time%60;
+
+    document.getElementById("timer").innerText=
+      `${m}:${s<10?"0":s}`;
+
+    if(time<=0) submitQuiz();
+  },1000);
+}
+
+createPanel();
+loadQ();
+timerRun();
+
+</script>
+</body>
+</html>

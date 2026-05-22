@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>SSC CGL MOCK TEST (VOICE)</title>
+
+<style>
+body{
+  margin:0;
+  font-family:Arial;
+  background:#0b1220;
+  color:white;
+}
+.header{
+  text-align:center;
+  padding:15px;
+  background:#dc2626;
+  font-size:20px;
+  font-weight:bold;
+}
+.main{
+  display:flex;
+  flex-wrap:wrap;
+  width:95%;
+  margin:auto;
+}
+.left{ flex:2; }
+.right{ flex:1; }
+
+.card{
+  background:#111827;
+  padding:15px;
+  border-radius:12px;
+  margin:10px;
+  box-shadow:0 0 15px rgba(0,0,0,.3);
+}
+
+.option{
+  padding:12px;
+  margin:8px 0;
+  border-radius:8px;
+  background:#1f2937;
+  cursor:pointer;
+  transition:.2s;
+}
+.option:hover{ background:#374151; }
+
+.selected{ background:#2563eb !important; }
+.correct{ background:#16a34a !important; }
+.wrong{ background:#dc2626 !important; }
+
+button{
+  padding:10px 14px;
+  margin:5px;
+  border:none;
+  border-radius:8px;
+  font-weight:bold;
+  cursor:pointer;
+  color:white;
+}
+.primary{ background:#2563eb; }
+.danger{ background:#dc2626; }
+.submit{ background:#16a34a; }
+.info{ background:#7c3aed; }
+.orange{ background:#f59e0b; color:black; }
+.gray{ background:#475569; }
+
+.qbtn{
+  width:40px;
+  height:40px;
+  margin:4px;
+  border:none;
+  border-radius:6px;
+  background:#374151;
+  color:white;
+  cursor:pointer;
+}
+.attempted{ background:#f59e0b !important; }
+
+.rightAnswer{
+  background:#16a34a !important;
+}
+
+.wrongAnswer{
+  background:#dc2626 !important;
+}
+
+.hiddenPanel{
+  display:none;
+}
+
+.timer{
+  color:#facc15;
+  font-size:18px;
+  font-weight:bold;
+}
+
+#infoBox{
+  display:none;
+  margin-top:18px;
+  padding:15px;
+  border-radius:10px;
+  background:#0f172a;
+  border:1px solid #334155;
+  line-height:1.7;
+}
+
+ul{ padding-left:20px; }
+
+@media(max-width:768px){
+  .main{ flex-direction:column; }
+}
+</style>
+</head>
+<body>
+
+<div class="header">SSC CGL MOCK TEST (VOICE)</div>
+
+<div style="text-align:center;padding:10px;">
+⏱ Time Left: <span id="timer" class="timer">30:00</span>
+</div>
+
+<div class="main">
+
+  <div class="left">
+    <div class="card">
+
+      <h3 id="question"></h3>
+      <div id="options"></div>
+
+      <button class="primary" onclick="nextQ()">Save & Next</button>
+      <button class="danger" onclick="clearAns()">Clear</button>
+      <button class="submit" onclick="submitQuiz()">Submit</button>
+      <button class="info" onclick="showQuestionMeaning()">Meaning of Question</button>
+      <button class="orange" onclick="showOptionMeaning()">Option Meaning</button>
+      <button class="gray" onclick="hideInfo()">Hide Meaning</button>
+
+      <div id="infoBox"></div>
+      <div id="result"></div>
+
+    </div>
+  </div>
+
+  <div class="right">
+    <div class="card">
+      <h3>Questions</h3>
+
+      <button class="primary" onclick="togglePanel()">Show / Hide Panel</button>
+
+      <p id="stats">Attempted: 0 / 0</p>
+
+      <div id="panel"></div>
+    </div>
+  </div>
+
+</div>
+
+<audio id="clickSound" src="https://www.soundjay.com/buttons/sounds/button-16.mp3"></audio>
+<audio id="submitSound" src="https://www.soundjay.com/buttons/sounds/button-10.mp3"></audio>
+
+<script>
+ 
+ let questions = [
+
+ {
+q:"The patient is being observed by the doctor.",
+
+opt:[
+"The doctor observes the patient.",
+"The doctor had been observing the patient.",
+"The doctor is observing the patient.",
+"The doctor has observed the patient."
+],
+
+ans:"The doctor is observing the patient.",
+
+explainQ:"Matlab doctor patient ko observe kar raha hai. Active voice me badalna hai.",
+
+optMeaning:{
+"The doctor observes the patient.":"Simple present active",
+"The doctor had been observing the patient.":"Past perfect continuous active",
+"The doctor is observing the patient.":"Present continuous active",
+"The doctor has observed the patient.":"Present perfect active"
+},
+
+ansExplain:"Correct answer 'The doctor is observing the patient.' hai kyunki original sentence present continuous passive me hai."
+},
+
+{
+q:"The final audit had been delayed by the finance department without prior notice.",
+
+opt:[
+"The finance department delays the final audit without prior notice.",
+"The finance department has delayed the final audit without prior notice.",
+"The finance department was delaying the final audit without prior notice.",
+"The finance department had delayed the final audit without prior notice."
+],
+
+ans:"The finance department had delayed the final audit without prior notice.",
+
+explainQ:"Matlab finance department ne bina pehle se notice diye final audit delay kar diya tha. Active voice me badalna hai.",
+
+optMeaning:{
+"The finance department delays the final audit without prior notice.":"Simple present active",
+"The finance department has delayed the final audit without prior notice.":"Present perfect active",
+"The finance department was delaying the final audit without prior notice.":"Past continuous active",
+"The finance department had delayed the final audit without prior notice.":"Past perfect active"
+},
+
+ansExplain:"Correct answer 'The finance department had delayed the final audit without prior notice.' hai kyunki original sentence past perfect passive me hai."
+},
+
+{
+q:"Policy analysts have been questioning the economic sustainability of large-scale public funding initiatives.",
+
+opt:[
+"The economic sustainability of large-scale public funding initiatives has been being questioned by policy analysts.",
+"Public funding initiatives were questioned for sustainability by the policy analysts.",
+"The sustainability of large-scale public funding initiatives has been questioned by analysts economically.",
+"Analysts questioned the sustainability of large-scale public funding initiatives."
+],
+
+ans:"The economic sustainability of large-scale public funding initiatives has been being questioned by policy analysts.",
+
+explainQ:"Matlab policy analysts large-scale public funding initiatives ki economic sustainability par sawal utha rahe hain. Passive voice me badalna hai.",
+
+optMeaning:{
+"The economic sustainability of large-scale public funding initiatives has been being questioned by policy analysts.":"Present perfect continuous passive",
+"Public funding initiatives were questioned for sustainability by the policy analysts.":"Simple past passive",
+"The sustainability of large-scale public funding initiatives has been questioned by analysts economically.":"Present perfect passive",
+"Analysts questioned the sustainability of large-scale public funding initiatives.":"Simple past active"
+},
+
+ansExplain:"Correct answer 'The economic sustainability of large-scale public funding initiatives has been being questioned by policy analysts.' hai kyunki active sentence present perfect continuous tense me hai."
+},
+
+{
+q:"The results will have been published by the medical board before the conference begins.",
+
+opt:[
+"The medical board publishes the results before the conference begins.",
+"The medical board has published the results before the conference begins.",
+"The medical board will have published the results before the conference begins.",
+"The medical board will be publishing the results before the conference begins."
+],
+
+ans:"The medical board will have published the results before the conference begins.",
+
+explainQ:"Matlab conference shuru hone se pehle medical board results publish kar chuka hoga. Active voice me badalna hai.",
+
+optMeaning:{
+"The medical board publishes the results before the conference begins.":"Simple present active",
+"The medical board has published the results before the conference begins.":"Present perfect active",
+"The medical board will have published the results before the conference begins.":"Future perfect active",
+"The medical board will be publishing the results before the conference begins.":"Future continuous active"
+},
+
+ansExplain:"Correct answer 'The medical board will have published the results before the conference begins.' hai kyunki original sentence future perfect passive me hai."
+},
+
+{
+q:"The original blueprints had been secured carefully by the engineers before construction commenced.",
+
+opt:[
+"The engineers has secured the original blueprints carefully before construction commenced.",
+"The engineers secured the original blueprints carefully before construction commenced.",
+"The engineers had secured the original blueprints carefully before construction commenced.",
+"The engineers have secured the original blueprints carefully before construction commenced."
+],
+
+ans:"The engineers had secured the original blueprints carefully before construction commenced.",
+
+explainQ:"Matlab construction shuru hone se pehle engineers ne original blueprints ko carefully secure kar diya tha. Active voice me badalna hai.",
+
+optMeaning:{
+"The engineers has secured the original blueprints carefully before construction commenced.":"Incorrect grammar",
+"The engineers secured the original blueprints carefully before construction commenced.":"Simple past active",
+"The engineers had secured the original blueprints carefully before construction commenced.":"Past perfect active",
+"The engineers have secured the original blueprints carefully before construction commenced.":"Present perfect active"
+},
+
+ansExplain:"Correct answer 'The engineers had secured the original blueprints carefully before construction commenced.' hai kyunki original sentence past perfect passive me hai."
+},
+
+{
+q:"Researchers have been investigating the long-term psychological impact of social isolation on adolescents.",
+
+opt:[
+"The long-term psychological impact of social isolation has been investigated on adolescents by researchers.",
+"The long-term psychological impact of social isolation on adolescents has been being investigated by researchers.",
+"The psychological impact had been investigated by researchers on adolescents.",
+"Social isolation impacts on adolescents have been investigated by researchers."
+],
+
+ans:"The long-term psychological impact of social isolation on adolescents has been being investigated by researchers.",
+
+explainQ:"Matlab researchers adolescents par social isolation ke long-term psychological impact ki investigation kar rahe hain. Passive voice me badalna hai.",
+
+optMeaning:{
+"The long-term psychological impact of social isolation has been investigated on adolescents by researchers.":"Present perfect passive",
+"The long-term psychological impact of social isolation on adolescents has been being investigated by researchers.":"Present perfect continuous passive",
+"The psychological impact had been investigated by researchers on adolescents.":"Past perfect passive",
+"Social isolation impacts on adolescents have been investigated by researchers.":"Incorrect meaning"
+},
+
+ansExplain:"Correct answer 'The long-term psychological impact of social isolation on adolescents has been being investigated by researchers.' hai kyunki active sentence present perfect continuous tense me hai."
+},
+
+{
+q:"The evidence will have been reviewed by the judge before the hearing.",
+
+opt:[
+"The judge reviews the evidence before the hearing.",
+"The judge had reviewed the evidence before the hearing.",
+"The judge will have reviewed the evidence before the hearing.",
+"The judge will be reviewing the evidence before the hearing."
+],
+
+ans:"The judge will have reviewed the evidence before the hearing.",
+
+explainQ:"Matlab hearing se pehle judge evidence review kar chuka hoga. Active voice me badalna hai.",
+
+optMeaning:{
+"The judge reviews the evidence before the hearing.":"Simple present active",
+"The judge had reviewed the evidence before the hearing.":"Past perfect active",
+"The judge will have reviewed the evidence before the hearing.":"Future perfect active",
+"The judge will be reviewing the evidence before the hearing.":"Future continuous active"
+},
+
+ansExplain:"Correct answer 'The judge will have reviewed the evidence before the hearing.' hai kyunki original sentence future perfect passive me hai."
+},
+
+{
+q:"The decision had been finalized by the board members before the announcement was made.",
+
+opt:[
+"The board members have finalized the decision before the announcement was made.",
+"The board members finalized the decision before the announcement was made.",
+"The board members had finalized the decision before the announcement was made.",
+"The board members has finalized the decision before the announcement was made."
+],
+
+ans:"The board members had finalized the decision before the announcement was made.",
+
+explainQ:"Matlab announcement hone se pehle board members decision finalize kar chuke the. Active voice me badalna hai.",
+
+optMeaning:{
+"The board members have finalized the decision before the announcement was made.":"Present perfect active",
+"The board members finalized the decision before the announcement was made.":"Simple past active",
+"The board members had finalized the decision before the announcement was made.":"Past perfect active",
+"The board members has finalized the decision before the announcement was made.":"Incorrect grammar"
+},
+
+ansExplain:"Correct answer 'The board members had finalized the decision before the announcement was made.' hai kyunki original sentence past perfect passive me hai."
+},
+
+{
+q:"The rules have been changed by the authorities.",
+
+opt:[
+"The authorities changed the rules.",
+"The authorities have been changing the rules.",
+"The authorities have changed the rules.",
+"The authorities are changing the rules."
+],
+
+ans:"The authorities have changed the rules.",
+
+explainQ:"Matlab authorities ne rules badal diye hain. Active voice me badalna hai.",
+
+optMeaning:{
+"The authorities changed the rules.":"Simple past active",
+"The authorities have been changing the rules.":"Present perfect continuous active",
+"The authorities have changed the rules.":"Present perfect active",
+"The authorities are changing the rules.":"Present continuous active"
+},
+
+ansExplain:"Correct answer 'The authorities have changed the rules.' hai kyunki original sentence present perfect passive me hai."
+},
+
+{
+q:"Policy advisors had extensively debated the implications of the reform during negotiations.",
+
+opt:[
+"The implications of the reform had been extensively debated by policy advisors during negotiations.",
+"The reform implications were being debated by the policy advisors during negotiations.",
+"Reform implications had been debated by advisors during negotiations.",
+"The implications had been under debate by advisors during negotiations."
+],
+
+ans:"The implications of the reform had been extensively debated by policy advisors during negotiations.",
+
+explainQ:"Matlab negotiations ke dauraan policy advisors ne reform ke implications par extensively debate ki thi. Passive voice me badalna hai.",
+
+optMeaning:{
+"The implications of the reform had been extensively debated by policy advisors during negotiations.":"Past perfect passive",
+"The reform implications were being debated by the policy advisors during negotiations.":"Past continuous passive",
+"Reform implications had been debated by advisors during negotiations.":"Past perfect passive",
+"The implications had been under debate by advisors during negotiations.":"Incorrect structure"
+},
+
+ansExplain:"Correct answer 'The implications of the reform had been extensively debated by policy advisors during negotiations.' hai kyunki active sentence past perfect tense me hai."
+},
+{
+q:"The necessary funds have been allocated by the finance committee for the research project.",
+
+opt:[
+"The finance committee allocated the necessary funds for the research project.",
+"The finance committee is allocating the necessary funds for the research project.",
+"The finance committee has allocated the necessary funds for the research project.",
+"The finance committee had allocated the necessary funds for the research project."
+],
+
+ans:"The finance committee has allocated the necessary funds for the research project.",
+
+explainQ:"Matlab finance committee ne research project ke liye zaroori funds allocate kar diye hain. Active voice me badalna hai.",
+
+optMeaning:{
+"The finance committee allocated the necessary funds for the research project.":"Simple past active",
+"The finance committee is allocating the necessary funds for the research project.":"Present continuous active",
+"The finance committee has allocated the necessary funds for the research project.":"Present perfect active",
+"The finance committee had allocated the necessary funds for the research project.":"Past perfect active"
+},
+
+ansExplain:"Correct answer 'The finance committee has allocated the necessary funds for the research project.' hai kyunki original sentence present perfect passive me hai."
+},
+
+{
+q:"The senior analysts might have been evaluating potential risks before the merger was finalized.",
+
+opt:[
+"Potential risks might have been being evaluated by the senior analysts before the merger was finalized.",
+"Potential risks were being evaluated before the merger by the senior analysts.",
+"Potential risks might have been evaluated by the senior analysts before the merger was finalized.",
+"The merger was finalized after potential risks were evaluated by the senior analysts."
+],
+
+ans:"Potential risks might have been being evaluated by the senior analysts before the merger was finalized.",
+
+explainQ:"Matlab merger finalize hone se pehle senior analysts shayad potential risks evaluate kar rahe the. Passive voice me badalna hai.",
+
+optMeaning:{
+"Potential risks might have been being evaluated by the senior analysts before the merger was finalized.":"Modal perfect continuous passive",
+"Potential risks were being evaluated before the merger by the senior analysts.":"Past continuous passive",
+"Potential risks might have been evaluated by the senior analysts before the merger was finalized.":"Modal perfect passive",
+"The merger was finalized after potential risks were evaluated by the senior analysts.":"Changed meaning"
+},
+
+ansExplain:"Correct answer 'Potential risks might have been being evaluated by the senior analysts before the merger was finalized.' hai kyunki active sentence modal perfect continuous structure me hai."
+},
+
+{
+q:"The book was read by the student in just two days.",
+
+opt:[
+"The student was reading the book in just two days.",
+"The book is read by the student in just two days.",
+"The student has read the book in just two days.",
+"The student read the book in just two days."
+],
+
+ans:"The student read the book in just two days.",
+
+explainQ:"Matlab student ne sirf do din me kitab padh li thi. Active voice me badalna hai.",
+
+optMeaning:{
+"The student was reading the book in just two days.":"Past continuous active",
+"The book is read by the student in just two days.":"Simple present passive",
+"The student has read the book in just two days.":"Present perfect active",
+"The student read the book in just two days.":"Simple past active"
+},
+
+ansExplain:"Correct answer 'The student read the book in just two days.' hai kyunki original sentence simple past passive me hai."
+},
+
+{
+q:"The book is being read by him.",
+
+opt:[
+"He was reading the book.",
+"He is reading the book.",
+"He has read the book.",
+"He reads the book."
+],
+
+ans:"He is reading the book.",
+
+explainQ:"Matlab vah kitab padh raha hai. Active voice me badalna hai.",
+
+optMeaning:{
+"He was reading the book.":"Past continuous active",
+"He is reading the book.":"Present continuous active",
+"He has read the book.":"Present perfect active",
+"He reads the book.":"Simple present active"
+},
+
+ansExplain:"Correct answer 'He is reading the book.' hai kyunki original sentence present continuous passive me hai."
+},
+
+{
+q:"He will submit the report by Friday.",
+
+opt:[
+"The report is submitted by him by Friday.",
+"The report will have been submitted by him.",
+"The report submitted by him by Friday.",
+"The report will be submitted by him by Friday."
+],
+
+ans:"The report will be submitted by him by Friday.",
+
+explainQ:"Matlab vah Friday tak report submit kar dega. Passive voice me badalna hai.",
+
+optMeaning:{
+"The report is submitted by him by Friday.":"Simple present passive",
+"The report will have been submitted by him.":"Future perfect passive",
+"The report submitted by him by Friday.":"Incorrect structure",
+"The report will be submitted by him by Friday.":"Future simple passive"
+},
+
+ansExplain:"Correct answer 'The report will be submitted by him by Friday.' hai kyunki active sentence future simple tense me hai."
+},
+
+{
+q:"By the time the team arrived, the technicians had already repaired the control panel and tested all functions twice.",
+
+opt:[
+"By the time the team arrived, the control panel had already been repaired, and all functions had been tested twice by the technicians.",
+"All functions were being tested by the time the team arrived.",
+"Everything was fixed before the team reached the site.",
+"The technicians repaired and tested everything twice before the team arrived."
+],
+
+ans:"By the time the team arrived, the control panel had already been repaired, and all functions had been tested twice by the technicians.",
+
+explainQ:"Matlab team ke pahunchne se pehle technicians control panel repair kar chuke the aur sabhi functions ko do baar test kar chuke the. Passive voice me badalna hai.",
+
+optMeaning:{
+"By the time the team arrived, the control panel had already been repaired, and all functions had been tested twice by the technicians.":"Past perfect passive",
+"All functions were being tested by the time the team arrived.":"Past continuous passive",
+"Everything was fixed before the team reached the site.":"Changed structure",
+"The technicians repaired and tested everything twice before the team arrived.":"Active voice"
+},
+
+ansExplain:"Correct answer 'By the time the team arrived, the control panel had already been repaired, and all functions had been tested twice by the technicians.' hai kyunki active sentence past perfect tense me hai."
+},
+
+{
+q:"The window had been broken by the boy.",
+
+opt:[
+"The boy has broken the window.",
+"The boy is breaking the window.",
+"The boy broke the window.",
+"The boy had broken the window."
+],
+
+ans:"The boy had broken the window.",
+
+explainQ:"Matlab ladke ne khidki tod di thi. Active voice me badalna hai.",
+
+optMeaning:{
+"The boy has broken the window.":"Present perfect active",
+"The boy is breaking the window.":"Present continuous active",
+"The boy broke the window.":"Simple past active",
+"The boy had broken the window.":"Past perfect active"
+},
+
+ansExplain:"Correct answer 'The boy had broken the window.' hai kyunki original sentence past perfect passive me hai."
+},
+
+{
+q:"She is painting the wall.",
+
+opt:[
+"The wall has painted.",
+"The wall is being painted by her.",
+"The wall was being painted.",
+"The wall is painted by her."
+],
+
+ans:"The wall is being painted by her.",
+
+explainQ:"Matlab vah diwar paint kar rahi hai. Passive voice me badalna hai.",
+
+optMeaning:{
+"The wall has painted.":"Incorrect grammar",
+"The wall is being painted by her.":"Present continuous passive",
+"The wall was being painted.":"Past continuous passive",
+"The wall is painted by her.":"Simple present passive"
+},
+
+ansExplain:"Correct answer 'The wall is being painted by her.' hai kyunki active sentence present continuous tense me hai."
+},
+
+{
+q:"The poem was composed by the student during the literature class.",
+
+opt:[
+"The student composed the poem during the literature class.",
+"The student had composed the poem during the class.",
+"The poem is being composed by the student during the class.",
+"The student is composing the poem during the literature class."
+],
+
+ans:"The student composed the poem during the literature class.",
+
+explainQ:"Matlab student ne literature class ke dauraan poem compose ki thi. Active voice me badalna hai.",
+
+optMeaning:{
+"The student composed the poem during the literature class.":"Simple past active",
+"The student had composed the poem during the class.":"Past perfect active",
+"The poem is being composed by the student during the class.":"Present continuous passive",
+"The student is composing the poem during the literature class.":"Present continuous active"
+},
+
+ansExplain:"Correct answer 'The student composed the poem during the literature class.' hai kyunki original sentence simple past passive me hai."
+},
+
+];
+
+
+
+
+let current=0;
+let answers={};
+let time=1800;
+let interval;
+let submitted=false;
+
+function playSound(id){
+  document.getElementById(id).play();
+}
+
+function updateStats(){
+  let attempted = Object.keys(answers).length;
+  document.getElementById("stats").innerText =
+    `Attempted: ${attempted} / ${questions.length}`;
+}
+
+function loadQ(){
+  let q=questions[current];
+  document.getElementById("question").innerText="Q"+(current+1)+". "+q.q;
+
+  let optDiv=document.getElementById("options");
+  optDiv.innerHTML="";
+
+  q.opt.forEach(o=>{
+    let d=document.createElement("div");
+    d.className="option";
+    d.innerText=o;
+
+    if(answers[current]==o) d.classList.add("selected");
+
+    d.onclick=()=>{
+      if(submitted) return;
+
+      playSound("clickSound");
+      answers[current]=o;
+
+      document.querySelectorAll(".option")
+      .forEach(x=>x.classList.remove("selected"));
+
+      d.classList.add("selected");
+      document.getElementById("btn"+current).classList.add("attempted");
+
+      updateStats();
+    };
+
+    optDiv.appendChild(d);
+  });
+
+  if(submitted) review();
+}
+
+function showQuestionMeaning(){
+  let q=questions[current];
+  let box=document.getElementById("infoBox");
+  box.style.display="block";
+  box.innerHTML=`
+    <h3 style="color:#facc15;">Meaning of Question</h3>
+    <p>${q.explainQ}</p>
+  `;
+}
+
+function showOptionMeaning(){
+  let q=questions[current];
+  let box=document.getElementById("infoBox");
+  box.style.display="block";
+
+  box.innerHTML=`
+    <h3 style="color:#facc15;">Option Meaning</h3>
+    <ul>
+      ${q.opt.map(o=>`<li><b>${o}</b> → ${q.optMeaning[o]}</li>`).join("")}
+    </ul>
+  `;
+}
+
+function hideInfo(){
+  document.getElementById("infoBox").style.display="none";
+}
+
+function togglePanel(){
+  document.getElementById("panel").classList.toggle("hiddenPanel");
+}
+
+function review(){
+  let q=questions[current];
+
+  document.querySelectorAll(".option").forEach(opt=>{
+    opt.classList.remove("selected");
+
+    if(opt.innerText===q.ans){
+      opt.classList.add("correct");
+    }
+
+    if(
+      answers[current] &&
+      answers[current]!==q.ans &&
+      opt.innerText===answers[current]
+    ){
+      opt.classList.add("wrong");
+    }
+  });
+
+  let box=document.getElementById("infoBox");
+  box.style.display="block";
+  box.innerHTML=`
+    <h3 style="color:#22c55e;">Correct Answer</h3>
+    <p><b>Answer:</b> ${q.ans}</p>
+    <p>${q.ansExplain}</p>
+  `;
+}
+
+function createPanel(){
+  let p=document.getElementById("panel");
+
+  questions.forEach((_,i)=>{
+    let b=document.createElement("button");
+    b.innerText=i+1;
+    b.className="qbtn";
+    b.id="btn"+i;
+
+    b.onclick=()=>{
+      current=i;
+      loadQ();
+    };
+
+    p.appendChild(b);
+  });
+
+  updateStats();
+}
+
+function nextQ(){
+  if(current<questions.length-1){
+    current++;
+    loadQ();
+  }else{
+    submitQuiz();
+  }
+}
+
+function clearAns(){
+  if(!submitted){
+    delete answers[current];
+    document.getElementById("btn"+current).classList.remove("attempted");
+    updateStats();
+    loadQ();
+  }
+}
+
+function submitQuiz(){
+  submitted=true;
+  playSound("submitSound");
+  clearInterval(interval);
+
+  let c=0,w=0;
+
+  questions.forEach((q,i)=>{
+    let btn=document.getElementById("btn"+i);
+
+    if(answers[i]===q.ans){
+      c++;
+      btn.classList.add("rightAnswer");
+    }
+    else if(answers[i]){
+      w++;
+      btn.classList.add("wrongAnswer");
+    }
+  });
+
+  let score=c-(w*0.25);
+  let percent=(score/questions.length)*100;
+
+  document.getElementById("result").innerHTML=`
+    <h3>Score: ${score}</h3>
+    <p>Correct: ${c} | Wrong: ${w}</p>
+    <p>Percent: ${percent.toFixed(2)}%</p>
+  `;
+
+  loadQ();
+}
+
+function timerRun(){
+  interval=setInterval(()=>{
+    time--;
+
+    let m=Math.floor(time/60);
+    let s=time%60;
+
+    document.getElementById("timer").innerText=
+      `${m}:${s<10?"0":s}`;
+
+    if(time<=0) submitQuiz();
+  },1000);
+}
+
+createPanel();
+loadQ();
+timerRun();
+
+</script>
+</body>
+</html>

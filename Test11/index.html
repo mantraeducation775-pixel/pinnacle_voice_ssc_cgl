@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>SSC CGL MOCK TEST (VOICE)</title>
+
+<style>
+body{
+  margin:0;
+  font-family:Arial;
+  background:#0b1220;
+  color:white;
+}
+.header{
+  text-align:center;
+  padding:15px;
+  background:#dc2626;
+  font-size:20px;
+  font-weight:bold;
+}
+.main{
+  display:flex;
+  flex-wrap:wrap;
+  width:95%;
+  margin:auto;
+}
+.left{ flex:2; }
+.right{ flex:1; }
+
+.card{
+  background:#111827;
+  padding:15px;
+  border-radius:12px;
+  margin:10px;
+  box-shadow:0 0 15px rgba(0,0,0,.3);
+}
+
+.option{
+  padding:12px;
+  margin:8px 0;
+  border-radius:8px;
+  background:#1f2937;
+  cursor:pointer;
+  transition:.2s;
+}
+.option:hover{ background:#374151; }
+
+.selected{ background:#2563eb !important; }
+.correct{ background:#16a34a !important; }
+.wrong{ background:#dc2626 !important; }
+
+button{
+  padding:10px 14px;
+  margin:5px;
+  border:none;
+  border-radius:8px;
+  font-weight:bold;
+  cursor:pointer;
+  color:white;
+}
+.primary{ background:#2563eb; }
+.danger{ background:#dc2626; }
+.submit{ background:#16a34a; }
+.info{ background:#7c3aed; }
+.orange{ background:#f59e0b; color:black; }
+.gray{ background:#475569; }
+
+.qbtn{
+  width:40px;
+  height:40px;
+  margin:4px;
+  border:none;
+  border-radius:6px;
+  background:#374151;
+  color:white;
+  cursor:pointer;
+}
+.attempted{ background:#f59e0b !important; }
+
+.rightAnswer{
+  background:#16a34a !important;
+}
+
+.wrongAnswer{
+  background:#dc2626 !important;
+}
+
+.hiddenPanel{
+  display:none;
+}
+
+.timer{
+  color:#facc15;
+  font-size:18px;
+  font-weight:bold;
+}
+
+#infoBox{
+  display:none;
+  margin-top:18px;
+  padding:15px;
+  border-radius:10px;
+  background:#0f172a;
+  border:1px solid #334155;
+  line-height:1.7;
+}
+
+ul{ padding-left:20px; }
+
+@media(max-width:768px){
+  .main{ flex-direction:column; }
+}
+</style>
+</head>
+<body>
+
+<div class="header">SSC CGL MOCK TEST (VOICE)</div>
+
+<div style="text-align:center;padding:10px;">
+⏱ Time Left: <span id="timer" class="timer">30:00</span>
+</div>
+
+<div class="main">
+
+  <div class="left">
+    <div class="card">
+
+      <h3 id="question"></h3>
+      <div id="options"></div>
+
+      <button class="primary" onclick="nextQ()">Save & Next</button>
+      <button class="danger" onclick="clearAns()">Clear</button>
+      <button class="submit" onclick="submitQuiz()">Submit</button>
+      <button class="info" onclick="showQuestionMeaning()">Meaning of Question</button>
+      <button class="orange" onclick="showOptionMeaning()">Option Meaning</button>
+      <button class="gray" onclick="hideInfo()">Hide Meaning</button>
+
+      <div id="infoBox"></div>
+      <div id="result"></div>
+
+    </div>
+  </div>
+
+  <div class="right">
+    <div class="card">
+      <h3>Questions</h3>
+
+      <button class="primary" onclick="togglePanel()">Show / Hide Panel</button>
+
+      <p id="stats">Attempted: 0 / 0</p>
+
+      <div id="panel"></div>
+    </div>
+  </div>
+
+</div>
+
+<audio id="clickSound" src="https://www.soundjay.com/buttons/sounds/button-16.mp3"></audio>
+<audio id="submitSound" src="https://www.soundjay.com/buttons/sounds/button-10.mp3"></audio>
+
+<script>
+ 
+ let questions = [
+
+ {
+q:"They might be repairing the engine now.",
+
+opt:[
+"The engine might be repaired now.",
+"The engine may be repairing now.",
+"The engine might be being repaired now.",
+"The engine might repaired now."
+],
+
+ans:"The engine might be being repaired now.",
+
+explainQ:"Matlab ve abhi engine repair kar rahe ho sakte hain. Active ko passive me badalna hai.",
+
+optMeaning:{
+"The engine might be repaired now.":"Simple modal passive",
+"The engine may be repairing now.":"Incorrect grammar",
+"The engine might be being repaired now.":"Correct modal continuous passive voice",
+"The engine might repaired now.":"Incorrect grammar"
+},
+
+ansExplain:"Correct answer 'The engine might be being repaired now.' hai kyunki modal continuous passive structure 'might be being + V3' hota hai."
+},
+
+{
+q:"The assignment work has been successfully finished ahead of time by Pragna.",
+
+opt:[
+"Pragna has finished her assignment work ahead of time.",
+"Pragna has successfully finished her assignment ahead of time.",
+"Pragna have successfully finished her assignment work ahead of time.",
+"Pragna has successfully finished her assignment work ahead of time."
+],
+
+ans:"Pragna has successfully finished her assignment work ahead of time.",
+
+explainQ:"Matlab Pragna ne assignment work time se pehle successfully complete kar diya hai. Passive ko active me badalna hai.",
+
+optMeaning:{
+"Pragna has finished her assignment work ahead of time.":"Meaning incomplete",
+"Pragna has successfully finished her assignment ahead of time.":"'work' missing",
+"Pragna have successfully finished her assignment work ahead of time.":"Incorrect grammar",
+"Pragna has successfully finished her assignment work ahead of time.":"Correct present perfect active voice"
+},
+
+ansExplain:"Correct answer 'Pragna has successfully finished her assignment work ahead of time.' hai kyunki original sentence present perfect passive me hai."
+},
+
+{
+q:"The director should announce the results today.",
+
+opt:[
+"The results should being announced.",
+"The results should be announced today.",
+"The results should be announce today.",
+"The results should have been announced."
+],
+
+ans:"The results should be announced today.",
+
+explainQ:"Matlab director ko aaj results announce karne chahiye. Active ko passive me badalna hai.",
+
+optMeaning:{
+"The results should being announced.":"Incorrect grammar",
+"The results should be announced today.":"Correct modal passive voice",
+"The results should be announce today.":"Incorrect verb form",
+"The results should have been announced.":"Different tense"
+},
+
+ansExplain:"Correct answer 'The results should be announced today.' hai kyunki modal passive structure 'should be + V3' hota hai."
+},
+
+{
+q:"Was your phone being charged by someone?",
+
+opt:[
+"Has someone charged your phone?",
+"Did someone charge your phone?",
+"Was someone charging your phone?",
+"Is someone charging your phone?"
+],
+
+ans:"Was someone charging your phone?",
+
+explainQ:"Matlab kya koi tumhara phone charge kar raha tha? Passive ko active me badalna hai.",
+
+optMeaning:{
+"Has someone charged your phone?":"Present perfect tense",
+"Did someone charge your phone?":"Simple past tense",
+"Was someone charging your phone?":"Correct past continuous active voice",
+"Is someone charging your phone?":"Present continuous tense"
+},
+
+ansExplain:"Correct answer 'Was someone charging your phone?' hai kyunki original sentence past continuous passive me hai."
+},
+
+{
+q:"The dining hall was being thoroughly cleaned by the workers.",
+
+opt:[
+"The workers were thoroughly cleaned the dinning hall.",
+"The workers were thoroughly cleaning the dinning hall.",
+"The workers had thoroughly cleaning the dinning hall.",
+"The workers was thoroughly cleaning the dinning hall."
+],
+
+ans:"The workers were thoroughly cleaning the dinning hall.",
+
+explainQ:"Matlab workers dining hall ko thoroughly clean kar rahe the. Passive ko active me badalna hai.",
+
+optMeaning:{
+"The workers were thoroughly cleaned the dinning hall.":"Incorrect grammar",
+"The workers were thoroughly cleaning the dinning hall.":"Correct past continuous active voice",
+"The workers had thoroughly cleaning the dinning hall.":"Incorrect grammar",
+"The workers was thoroughly cleaning the dinning hall.":"Incorrect auxiliary usage"
+},
+
+ansExplain:"Correct answer 'The workers were thoroughly cleaning the dinning hall.' hai kyunki original sentence past continuous passive me hai."
+},
+
+{
+q:"The judge is hearing the final arguments.",
+
+opt:[
+"The final arguments were heard.",
+"The final arguments has heard.",
+"The final arguments was being heard.",
+"The final arguments are being heard by the judge."
+],
+
+ans:"The final arguments are being heard by the judge.",
+
+explainQ:"Matlab judge final arguments sun raha hai. Active ko passive me badalna hai.",
+
+optMeaning:{
+"The final arguments were heard.":"Simple past passive",
+"The final arguments has heard.":"Incorrect grammar",
+"The final arguments was being heard.":"Incorrect auxiliary usage",
+"The final arguments are being heard by the judge.":"Correct present continuous passive voice"
+},
+
+ansExplain:"Correct answer 'The final arguments are being heard by the judge.' hai kyunki original sentence present continuous tense me hai."
+},
+
+{
+q:"I will complete the work tomorrow.",
+
+opt:[
+"The work will have completed by me.",
+"The work will be completed by me tomorrow.",
+"The work shall completed by me.",
+"The work is completed tomorrow by me."
+],
+
+ans:"The work will be completed by me tomorrow.",
+
+explainQ:"Matlab main kal kaam complete karunga. Active ko passive me badalna hai.",
+
+optMeaning:{
+"The work will have completed by me.":"Incorrect grammar",
+"The work will be completed by me tomorrow.":"Correct simple future passive voice",
+"The work shall completed by me.":"Incorrect grammar",
+"The work is completed tomorrow by me.":"Incorrect tense"
+},
+
+ansExplain:"Correct answer 'The work will be completed by me tomorrow.' hai kyunki future passive structure 'will be + V3' hota hai."
+},
+
+{
+q:"Were you instructed by them how to fill in the form?",
+
+opt:[
+"Did you instruct them how to fill in the form?",
+"Was he informed how to fill in the form by them?",
+"Were they informing you how to fill in the form?",
+"Did they instruct you how to fill in the form?"
+],
+
+ans:"Did they instruct you how to fill in the form?",
+
+explainQ:"Matlab kya unhone tumhe form fill karna sikhaya tha? Passive ko active me badalna hai.",
+
+optMeaning:{
+"Did you instruct them how to fill in the form?":"Subject-object reversed",
+"Was he informed how to fill in the form by them?":"Still passive voice",
+"Were they informing you how to fill in the form?":"Past continuous tense",
+"Did they instruct you how to fill in the form?":"Correct simple past active voice"
+},
+
+ansExplain:"Correct answer 'Did they instruct you how to fill in the form?' hai kyunki original sentence simple past passive interrogative me hai."
+},
+
+{
+q:"Why was the match postponed by the organizers?",
+
+opt:[
+"Why have the organizers postponed the match?",
+"Why do the organizers postpone the match?",
+"Why did the organizers postpone the match?",
+"Why are the organizers postponing the match?"
+],
+
+ans:"Why did the organizers postpone the match?",
+
+explainQ:"Matlab organizers ne match postpone kyu kiya tha? Passive ko active me badalna hai.",
+
+optMeaning:{
+"Why have the organizers postponed the match?":"Present perfect tense",
+"Why do the organizers postpone the match?":"Simple present tense",
+"Why did the organizers postpone the match?":"Correct simple past active voice",
+"Why are the organizers postponing the match?":"Present continuous tense"
+},
+
+ansExplain:"Correct answer 'Why did the organizers postpone the match?' hai kyunki original sentence simple past passive interrogative me hai."
+},
+
+{
+q:"The cake had been decorated by the baker.",
+
+opt:[
+"The baker decorates the cake.",
+"The baker is decorating the cake.",
+"The baker had decorated the cake.",
+"The baker will decorate the cake."
+],
+
+ans:"The baker had decorated the cake.",
+
+explainQ:"Matlab baker ne cake decorate kar diya tha. Passive ko active me badalna hai.",
+
+optMeaning:{
+"The baker decorates the cake.":"Simple present tense",
+"The baker is decorating the cake.":"Present continuous tense",
+"The baker had decorated the cake.":"Correct past perfect active voice",
+"The baker will decorate the cake.":"Future tense"
+},
+
+ansExplain:"Correct answer 'The baker had decorated the cake.' hai kyunki original sentence past perfect passive me hai."
+},
+{
+q:"Has the file been uploaded by you?",
+
+opt:[
+"Did you upload the file?",
+"Had you uploaded the file?",
+"Are you uploading the file?",
+"Have you uploaded the file?"
+],
+
+ans:"Have you uploaded the file?",
+
+explainQ:"Matlab kya tumne file upload kar di hai? Passive ko active me badalna hai.",
+
+optMeaning:{
+"Did you upload the file?":"Simple past interrogative",
+"Had you uploaded the file?":"Past perfect interrogative",
+"Are you uploading the file?":"Present continuous interrogative",
+"Have you uploaded the file?":"Correct present perfect active voice"
+},
+
+ansExplain:"Correct answer 'Have you uploaded the file?' hai kyunki original sentence present perfect passive interrogative me hai."
+},
+
+{
+q:"She cleaned the house yesterday.",
+
+opt:[
+"The house was being cleaned.",
+"The house has cleaned.",
+"The house is cleaned by her yesterday.",
+"The house was cleaned by her yesterday."
+],
+
+ans:"The house was cleaned by her yesterday.",
+
+explainQ:"Matlab usne kal ghar saaf kiya tha. Active ko passive me badalna hai.",
+
+optMeaning:{
+"The house was being cleaned.":"Past continuous passive",
+"The house has cleaned.":"Incorrect grammar",
+"The house is cleaned by her yesterday.":"Incorrect tense",
+"The house was cleaned by her yesterday.":"Correct simple past passive voice"
+},
+
+ansExplain:"Correct answer 'The house was cleaned by her yesterday.' hai kyunki original sentence simple past tense me hai."
+},
+
+{
+q:"By whom is this rule obeyed?",
+
+opt:[
+"Who is obeying this rule?",
+"Who does obey this rule?",
+"Who obeys this rule?",
+"Who has obeyed this rule?"
+],
+
+ans:"Who obeys this rule?",
+
+explainQ:"Matlab ye rule kaun maanta hai? Passive ko active me badalna hai.",
+
+optMeaning:{
+"Who is obeying this rule?":"Present continuous tense",
+"Who does obey this rule?":"Incorrect structure",
+"Who obeys this rule?":"Correct simple present active voice",
+"Who has obeyed this rule?":"Present perfect tense"
+},
+
+ansExplain:"Correct answer 'Who obeys this rule?' hai kyunki original sentence simple present passive interrogative me hai."
+},
+
+{
+q:"The documents are signed by the director before submission.",
+
+opt:[
+"The documents are being signed by the director before submission.",
+"The director signs the documents before submission.",
+"The director has signed the documents before submission.",
+"The director signed the documents before submission."
+],
+
+ans:"The director signs the documents before submission.",
+
+explainQ:"Matlab director submission se pehle documents sign karta hai. Passive ko active me badalna hai.",
+
+optMeaning:{
+"The documents are being signed by the director before submission.":"Present continuous passive",
+"The director signs the documents before submission.":"Correct simple present active voice",
+"The director has signed the documents before submission.":"Present perfect tense",
+"The director signed the documents before submission.":"Simple past tense"
+},
+
+ansExplain:"Correct answer 'The director signs the documents before submission.' hai kyunki original sentence simple present passive me hai."
+},
+
+{
+q:"They ought to have completed the task.",
+
+opt:[
+"The task ought have completed.",
+"The task ought be completed.",
+"The task ought to have been completed.",
+"The task ought to completed."
+],
+
+ans:"The task ought to have been completed.",
+
+explainQ:"Matlab unhe task complete kar lena chahiye tha. Active ko passive me badalna hai.",
+
+optMeaning:{
+"The task ought have completed.":"Incorrect grammar",
+"The task ought be completed.":"Incorrect structure",
+"The task ought to have been completed.":"Correct modal perfect passive voice",
+"The task ought to completed.":"Incorrect grammar"
+},
+
+ansExplain:"Correct answer 'The task ought to have been completed.' hai kyunki modal perfect passive structure 'ought to have been + V3' hota hai."
+},
+
+{
+q:"The house was painted by them last month.",
+
+opt:[
+"They paint the house last month.",
+"They have painted the house last month.",
+"They were painting the house last month.",
+"They painted the house last month."
+],
+
+ans:"They painted the house last month.",
+
+explainQ:"Matlab unhone pichhle mahine ghar paint kiya tha. Passive ko active me badalna hai.",
+
+optMeaning:{
+"They paint the house last month.":"Incorrect tense",
+"They have painted the house last month.":"Incorrect tense usage",
+"They were painting the house last month.":"Past continuous tense",
+"They painted the house last month.":"Correct simple past active voice"
+},
+
+ansExplain:"Correct answer 'They painted the house last month.' hai kyunki original sentence simple past passive me hai."
+},
+
+{
+q:"Let the mobile be charged.",
+
+opt:[
+"Charge the mobile.",
+"One must charge the mobile.",
+"Someone should charge the mobile.",
+"will you charge the mobile?"
+],
+
+ans:"Charge the mobile.",
+
+explainQ:"Matlab mobile ko charge karo. Passive imperative sentence ko active me badalna hai.",
+
+optMeaning:{
+"Charge the mobile.":"Correct imperative active voice",
+"One must charge the mobile.":"Different meaning",
+"Someone should charge the mobile.":"Suggestion form",
+"will you charge the mobile?":"Interrogative sentence"
+},
+
+ansExplain:"Correct answer 'Charge the mobile.' hai kyunki passive imperative ka active form direct command hota hai."
+},
+
+{
+q:"They have discussed the issue already.",
+
+opt:[
+"The issue was discussed by them.",
+"The issue has been discussed already by them.",
+"The issue discusses by them.",
+"The issue had been discussed."
+],
+
+ans:"The issue has been discussed already by them.",
+
+explainQ:"Matlab unhone issue par already discussion kar liya hai. Active ko passive me badalna hai.",
+
+optMeaning:{
+"The issue was discussed by them.":"Simple past passive",
+"The issue has been discussed already by them.":"Correct present perfect passive voice",
+"The issue discusses by them.":"Incorrect grammar",
+"The issue had been discussed.":"Past perfect passive"
+},
+
+ansExplain:"Correct answer 'The issue has been discussed already by them.' hai kyunki original sentence present perfect tense me hai."
+},
+
+{
+q:"She is cooking dinner.",
+
+opt:[
+"Dinner has been cooked by her.",
+"Dinner is being cooked by her.",
+"Dinner was cooked by her.",
+"Dinner is cooked by her."
+],
+
+ans:"Dinner is being cooked by her.",
+
+explainQ:"Matlab vah dinner paka rahi hai. Active ko passive me badalna hai.",
+
+optMeaning:{
+"Dinner has been cooked by her.":"Present perfect passive",
+"Dinner is being cooked by her.":"Correct present continuous passive voice",
+"Dinner was cooked by her.":"Simple past passive",
+"Dinner is cooked by her.":"Simple present passive"
+},
+
+ansExplain:"Correct answer 'Dinner is being cooked by her.' hai kyunki original sentence present continuous tense me hai."
+},
+
+{
+q:"The principal might be watching the surveillance footage.",
+
+opt:[
+"The surveillance footage is being watched.",
+"The surveillance footage might watched.",
+"The surveillance footage might be watched.",
+"The surveillance footage might be being watched by the principal."
+],
+
+ans:"The surveillance footage might be being watched by the principal.",
+
+explainQ:"Matlab principal surveillance footage dekh rahe ho sakte hain. Active ko passive me badalna hai.",
+
+optMeaning:{
+"The surveillance footage is being watched.":"Present continuous passive",
+"The surveillance footage might watched.":"Incorrect grammar",
+"The surveillance footage might be watched.":"Simple modal passive",
+"The surveillance footage might be being watched by the principal.":"Correct modal continuous passive voice"
+},
+
+ansExplain:"Correct answer 'The surveillance footage might be being watched by the principal.' hai kyunki original sentence modal continuous tense me hai."
+}
+
+];
+
+
+
+
+let current=0;
+let answers={};
+let time=1800;
+let interval;
+let submitted=false;
+
+function playSound(id){
+  document.getElementById(id).play();
+}
+
+function updateStats(){
+  let attempted = Object.keys(answers).length;
+  document.getElementById("stats").innerText =
+    `Attempted: ${attempted} / ${questions.length}`;
+}
+
+function loadQ(){
+  let q=questions[current];
+  document.getElementById("question").innerText="Q"+(current+1)+". "+q.q;
+
+  let optDiv=document.getElementById("options");
+  optDiv.innerHTML="";
+
+  q.opt.forEach(o=>{
+    let d=document.createElement("div");
+    d.className="option";
+    d.innerText=o;
+
+    if(answers[current]==o) d.classList.add("selected");
+
+    d.onclick=()=>{
+      if(submitted) return;
+
+      playSound("clickSound");
+      answers[current]=o;
+
+      document.querySelectorAll(".option")
+      .forEach(x=>x.classList.remove("selected"));
+
+      d.classList.add("selected");
+      document.getElementById("btn"+current).classList.add("attempted");
+
+      updateStats();
+    };
+
+    optDiv.appendChild(d);
+  });
+
+  if(submitted) review();
+}
+
+function showQuestionMeaning(){
+  let q=questions[current];
+  let box=document.getElementById("infoBox");
+  box.style.display="block";
+  box.innerHTML=`
+    <h3 style="color:#facc15;">Meaning of Question</h3>
+    <p>${q.explainQ}</p>
+  `;
+}
+
+function showOptionMeaning(){
+  let q=questions[current];
+  let box=document.getElementById("infoBox");
+  box.style.display="block";
+
+  box.innerHTML=`
+    <h3 style="color:#facc15;">Option Meaning</h3>
+    <ul>
+      ${q.opt.map(o=>`<li><b>${o}</b> → ${q.optMeaning[o]}</li>`).join("")}
+    </ul>
+  `;
+}
+
+function hideInfo(){
+  document.getElementById("infoBox").style.display="none";
+}
+
+function togglePanel(){
+  document.getElementById("panel").classList.toggle("hiddenPanel");
+}
+
+function review(){
+  let q=questions[current];
+
+  document.querySelectorAll(".option").forEach(opt=>{
+    opt.classList.remove("selected");
+
+    if(opt.innerText===q.ans){
+      opt.classList.add("correct");
+    }
+
+    if(
+      answers[current] &&
+      answers[current]!==q.ans &&
+      opt.innerText===answers[current]
+    ){
+      opt.classList.add("wrong");
+    }
+  });
+
+  let box=document.getElementById("infoBox");
+  box.style.display="block";
+  box.innerHTML=`
+    <h3 style="color:#22c55e;">Correct Answer</h3>
+    <p><b>Answer:</b> ${q.ans}</p>
+    <p>${q.ansExplain}</p>
+  `;
+}
+
+function createPanel(){
+  let p=document.getElementById("panel");
+
+  questions.forEach((_,i)=>{
+    let b=document.createElement("button");
+    b.innerText=i+1;
+    b.className="qbtn";
+    b.id="btn"+i;
+
+    b.onclick=()=>{
+      current=i;
+      loadQ();
+    };
+
+    p.appendChild(b);
+  });
+
+  updateStats();
+}
+
+function nextQ(){
+  if(current<questions.length-1){
+    current++;
+    loadQ();
+  }else{
+    submitQuiz();
+  }
+}
+
+function clearAns(){
+  if(!submitted){
+    delete answers[current];
+    document.getElementById("btn"+current).classList.remove("attempted");
+    updateStats();
+    loadQ();
+  }
+}
+
+function submitQuiz(){
+  submitted=true;
+  playSound("submitSound");
+  clearInterval(interval);
+
+  let c=0,w=0;
+
+  questions.forEach((q,i)=>{
+    let btn=document.getElementById("btn"+i);
+
+    if(answers[i]===q.ans){
+      c++;
+      btn.classList.add("rightAnswer");
+    }
+    else if(answers[i]){
+      w++;
+      btn.classList.add("wrongAnswer");
+    }
+  });
+
+  let score=c-(w*0.25);
+  let percent=(score/questions.length)*100;
+
+  document.getElementById("result").innerHTML=`
+    <h3>Score: ${score}</h3>
+    <p>Correct: ${c} | Wrong: ${w}</p>
+    <p>Percent: ${percent.toFixed(2)}%</p>
+  `;
+
+  loadQ();
+}
+
+function timerRun(){
+  interval=setInterval(()=>{
+    time--;
+
+    let m=Math.floor(time/60);
+    let s=time%60;
+
+    document.getElementById("timer").innerText=
+      `${m}:${s<10?"0":s}`;
+
+    if(time<=0) submitQuiz();
+  },1000);
+}
+
+createPanel();
+loadQ();
+timerRun();
+
+</script>
+</body>
+</html>

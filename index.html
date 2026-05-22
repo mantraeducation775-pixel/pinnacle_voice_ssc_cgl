@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>SSC CGL VOICE</title>
+
+<style>
+body{
+  margin:0;
+  font-family:Arial;
+  background:#0b1220;
+  color:white;
+}
+
+/* HEADER */
+.header{
+  text-align:center;
+  padding:20px;
+  background:#dc2626;
+  font-size:26px;
+  font-weight:bold;
+  letter-spacing:1px;
+}
+
+/* GRID */
+.container{
+  width:95%;
+  margin:auto;
+  display:grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px,1fr));
+  gap:15px;
+  padding:20px;
+}
+
+/* CARD */
+.card{
+  background:#111827;
+  border-radius:12px;
+  padding:20px;
+  text-align:center;
+  box-shadow:0 5px 15px rgba(0,0,0,0.3);
+  transition:0.3s;
+  border:2px solid transparent;
+  position:relative;
+}
+
+.card:hover{
+  transform:translateY(-5px);
+  background:#1f2937;
+}
+
+/* ACTIVE TEST */
+.active-test{
+  background:#7f1d1d !important;
+  border:2px solid #ef4444;
+  animation:pulse 1s infinite;
+}
+
+@keyframes pulse{
+  0%{box-shadow:0 0 5px #ef4444;}
+  50%{box-shadow:0 0 20px #ef4444;}
+  100%{box-shadow:0 0 5px #ef4444;}
+}
+
+/* BUTTON */
+button{
+  margin-top:10px;
+  padding:10px 15px;
+  border:none;
+  border-radius:6px;
+  background:#2563eb;
+  color:white;
+  font-weight:bold;
+  cursor:pointer;
+  transition:0.3s;
+}
+
+button:hover{
+  background:#1d4ed8;
+  transform:scale(1.03);
+}
+
+/* REATTEMPT BUTTON */
+.reattempt{
+  background:#dc2626;
+}
+
+.reattempt:hover{
+  background:#b91c1c;
+}
+
+.stats{
+  margin-top:15px;
+  text-align:left;
+  background:#0f172a;
+  border-radius:8px;
+  padding:10px;
+  font-size:14px;
+  line-height:1.7;
+}
+
+.stats span{
+  color:#fca5a5;
+  font-weight:bold;
+}
+
+.live-status{
+  margin-top:10px;
+  color:#f87171;
+  font-weight:bold;
+  font-size:14px;
+}
+
+/* TOP SUMMARY */
+.summary{
+  width:95%;
+  margin:20px auto 0;
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+  gap:15px;
+}
+
+.summary-box{
+  background:#111827;
+  padding:20px;
+  border-radius:12px;
+  text-align:center;
+  box-shadow:0 5px 15px rgba(0,0,0,0.3);
+}
+
+.summary-box h2{
+  margin:0;
+  font-size:30px;
+  color:#60a5fa;
+}
+
+.summary-box p{
+  margin-top:10px;
+  color:#d1d5db;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="header">
+SSC CGL ( ACTIVE PASSIVE VOICE )
+</div>
+
+<!-- SUMMARY -->
+<div class="summary">
+
+  <div class="summary-box">
+    <h2 id="totalAttempts">0</h2>
+    <p>Total Attempts</p>
+  </div>
+
+  <div class="summary-box">
+    <h2 id="fullAttempts">0</h2>
+    <p>Full Attempts</p>
+  </div>
+
+  <div class="summary-box">
+    <h2 id="partialAttempts">0</h2>
+    <p>Partial Attempts</p>
+  </div>
+
+</div>
+
+<div class="container" id="Sets"></div>
+
+<script>
+
+let container = document.getElementById("Sets");
+
+/* TOTAL TESTS */
+let totalTests = 14;
+
+/* STORAGE */
+let testData = JSON.parse(localStorage.getItem("voiceTestData")) || {};
+
+/* CURRENT ACTIVE TEST */
+let currentActive = localStorage.getItem("activeVoiceTest");
+
+/* DEMO:
+   Test complete/partial manually set from test page later
+*/
+
+renderCards();
+updateSummary();
+
+/* CREATE CARDS */
+function renderCards(){
+
+  container.innerHTML = "";
+
+  for(let i=1;i<=totalTests;i++){
+
+    let data = testData[i] || {
+      attempts:0,
+      full:0,
+      partial:0
+    };
+
+    let card = document.createElement("div");
+    card.className = "card";
+
+    /* ACTIVE TEST RED */
+    if(currentActive == i){
+      card.classList.add("active-test");
+    }
+
+    let attempted = data.attempts > 0;
+
+    card.innerHTML = `
+
+      <h3>TEST ${i}</h3>
+
+      <p>ACTIVE PASSIVE VOICE</p>
+
+      <button
+        class="${attempted ? 'reattempt' : ''}"
+        onclick="startTest(${i})">
+
+        ${attempted ? 'Reattempt Test' : 'Start Test'}
+
+      </button>
+
+      ${currentActive == i
+        ? `<div class="live-status">🔴 Currently Attempting</div>`
+        : ''
+      }
+
+      <div class="stats">
+
+        <div>📝 Total Attempts :
+          <span>${data.attempts}</span>
+        </div>
+
+        <div>✅ Full Attempts :
+          <span>${data.full}</span>
+        </div>
+
+        <div>⚡ Partial Attempts :
+          <span>${data.partial}</span>
+        </div>
+
+      </div>
+
+    `;
+
+    container.appendChild(card);
+  }
+
+}
+
+/* UPDATE SUMMARY */
+function updateSummary(){
+
+  let totalAttempts = 0;
+  let fullAttempts = 0;
+  let partialAttempts = 0;
+
+  for(let key in testData){
+
+    totalAttempts += testData[key].attempts || 0;
+    fullAttempts += testData[key].full || 0;
+    partialAttempts += testData[key].partial || 0;
+
+  }
+
+  document.getElementById("totalAttempts").innerText = totalAttempts;
+  document.getElementById("fullAttempts").innerText = fullAttempts;
+  document.getElementById("partialAttempts").innerText = partialAttempts;
+}
+
+/* START TEST */
+function startTest(n){
+
+  /* CREATE DATA IF NOT EXISTS */
+  if(!testData[n]){
+
+    testData[n] = {
+      attempts:0,
+      full:0,
+      partial:0
+    };
+
+  }
+
+  /* INCREASE ATTEMPT */
+  testData[n].attempts++;
+
+  /* SAVE ACTIVE TEST */
+  localStorage.setItem("activeVoiceTest", n);
+
+  /* SAVE */
+  localStorage.setItem("voiceTestData", JSON.stringify(testData));
+
+  /* OPEN TEST */
+  window.location.href = "Test"+n+"/index.html";
+}
+
+/*
+
+=====================================================
+HOW TO USE FULL / PARTIAL ATTEMPT
+=====================================================
+
+JAB TEST COMPLETE HO JAYE:
+--------------------------------
+
+let data = JSON.parse(localStorage.getItem("voiceTestData"));
+
+data[testNo].full++;
+
+localStorage.setItem("voiceTestData", JSON.stringify(data));
+
+localStorage.removeItem("activeVoiceTest");
+
+=====================================================
+
+JAB TEST PARTIAL CHHOD DIYA:
+--------------------------------
+
+let data = JSON.parse(localStorage.getItem("voiceTestData"));
+
+data[testNo].partial++;
+
+localStorage.setItem("voiceTestData", JSON.stringify(data));
+
+localStorage.removeItem("activeVoiceTest");
+
+=====================================================
+
+*/
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>SSC CGL MOCK TEST (VOICE)</title>
+
+<style>
+body{
+  margin:0;
+  font-family:Arial;
+  background:#0b1220;
+  color:white;
+}
+.header{
+  text-align:center;
+  padding:15px;
+  background:#dc2626;
+  font-size:20px;
+  font-weight:bold;
+}
+.main{
+  display:flex;
+  flex-wrap:wrap;
+  width:95%;
+  margin:auto;
+}
+.left{ flex:2; }
+.right{ flex:1; }
+
+.card{
+  background:#111827;
+  padding:15px;
+  border-radius:12px;
+  margin:10px;
+  box-shadow:0 0 15px rgba(0,0,0,.3);
+}
+
+.option{
+  padding:12px;
+  margin:8px 0;
+  border-radius:8px;
+  background:#1f2937;
+  cursor:pointer;
+  transition:.2s;
+}
+.option:hover{ background:#374151; }
+
+.selected{ background:#2563eb !important; }
+.correct{ background:#16a34a !important; }
+.wrong{ background:#dc2626 !important; }
+
+button{
+  padding:10px 14px;
+  margin:5px;
+  border:none;
+  border-radius:8px;
+  font-weight:bold;
+  cursor:pointer;
+  color:white;
+}
+.primary{ background:#2563eb; }
+.danger{ background:#dc2626; }
+.submit{ background:#16a34a; }
+.info{ background:#7c3aed; }
+.orange{ background:#f59e0b; color:black; }
+.gray{ background:#475569; }
+
+.qbtn{
+  width:40px;
+  height:40px;
+  margin:4px;
+  border:none;
+  border-radius:6px;
+  background:#374151;
+  color:white;
+  cursor:pointer;
+}
+.attempted{ background:#f59e0b !important; }
+
+.rightAnswer{
+  background:#16a34a !important;
+}
+
+.wrongAnswer{
+  background:#dc2626 !important;
+}
+
+.hiddenPanel{
+  display:none;
+}
+
+.timer{
+  color:#facc15;
+  font-size:18px;
+  font-weight:bold;
+}
+
+#infoBox{
+  display:none;
+  margin-top:18px;
+  padding:15px;
+  border-radius:10px;
+  background:#0f172a;
+  border:1px solid #334155;
+  line-height:1.7;
+}
+
+ul{ padding-left:20px; }
+
+@media(max-width:768px){
+  .main{ flex-direction:column; }
+}
+</style>
+</head>
+<body>
+
+<div class="header">SSC CGL MOCK TEST (VOICE)</div>
+
+<div style="text-align:center;padding:10px;">
+⏱ Time Left: <span id="timer" class="timer">30:00</span>
+</div>
+
+<div class="main">
+
+  <div class="left">
+    <div class="card">
+
+      <h3 id="question"></h3>
+      <div id="options"></div>
+
+      <button class="primary" onclick="nextQ()">Save & Next</button>
+      <button class="danger" onclick="clearAns()">Clear</button>
+      <button class="submit" onclick="submitQuiz()">Submit</button>
+      <button class="info" onclick="showQuestionMeaning()">Meaning of Question</button>
+      <button class="orange" onclick="showOptionMeaning()">Option Meaning</button>
+      <button class="gray" onclick="hideInfo()">Hide Meaning</button>
+
+      <div id="infoBox"></div>
+      <div id="result"></div>
+
+    </div>
+  </div>
+
+  <div class="right">
+    <div class="card">
+      <h3>Questions</h3>
+
+      <button class="primary" onclick="togglePanel()">Show / Hide Panel</button>
+
+      <p id="stats">Attempted: 0 / 0</p>
+
+      <div id="panel"></div>
+    </div>
+  </div>
+
+</div>
+
+<audio id="clickSound" src="https://www.soundjay.com/buttons/sounds/button-16.mp3"></audio>
+<audio id="submitSound" src="https://www.soundjay.com/buttons/sounds/button-10.mp3"></audio>
+
+<script>
+ 
+ let questions = [
+
+ {
+q:"Did the board approve the company’s revised financial policy?",
+
+opt:[
+"Was the company’s revised financial policy approved from the board?",
+"Has the company’s revised financial policy been approved by the board?",
+"Was the company’s revised financial policy approved by the board?",
+"Is the company’s revised financial policy being approved by the board?"
+],
+
+ans:"Was the company’s revised financial policy approved by the board?",
+
+explainQ:"Matlab kya board ne company ki revised financial policy approve ki thi? Is interrogative sentence ko passive voice me badalna hai.",
+
+optMeaning:{
+"Was the company’s revised financial policy approved from the board?":"Incorrect preposition",
+"Has the company’s revised financial policy been approved by the board?":"Present perfect passive",
+"Was the company’s revised financial policy approved by the board?":"Simple past passive",
+"Is the company’s revised financial policy being approved by the board?":"Present continuous passive"
+},
+
+ansExplain:"Correct answer 'Was the company’s revised financial policy approved by the board?' hai kyunki active sentence simple past interrogative me hai."
+},
+
+{
+q:"The findings had been suppressed by the committee for political reasons.",
+
+opt:[
+"The committee had suppressed the findings for political reasons.",
+"The committee suppressed the findings for political reasons.",
+"The findings were suppressed by the committee for political reasons.",
+"The committee was suppressing the findings for political reasons."
+],
+
+ans:"The committee had suppressed the findings for political reasons.",
+
+explainQ:"Matlab committee ne political reasons ki wajah se findings ko daba diya tha. Sentence ko active voice me badalna hai.",
+
+optMeaning:{
+"The committee had suppressed the findings for political reasons.":"Past perfect active",
+"The committee suppressed the findings for political reasons.":"Simple past active",
+"The findings were suppressed by the committee for political reasons.":"Simple past passive",
+"The committee was suppressing the findings for political reasons.":"Past continuous active"
+},
+
+ansExplain:"Correct answer 'The committee had suppressed the findings for political reasons.' hai kyunki original sentence past perfect passive me hai."
+},
+
+{
+q:"The classic novel was being read by millions worldwide.",
+
+opt:[
+"Millions worldwide are reading the classic novel.",
+"The classic novel was read across millions worldwide.",
+"Millions worldwide were the classic novel of reading.",
+"Millions worldwide were reading the classic novel."
+],
+
+ans:"Millions worldwide were reading the classic novel.",
+
+explainQ:"Matlab duniya bhar me lakho log classic novel padh rahe the. Sentence ko active voice me badalna hai.",
+
+optMeaning:{
+"Millions worldwide are reading the classic novel.":"Present continuous active",
+"The classic novel was read across millions worldwide.":"Incorrect structure",
+"Millions worldwide were the classic novel of reading.":"Incorrect grammar",
+"Millions worldwide were reading the classic novel.":"Past continuous active"
+},
+
+ansExplain:"Correct answer 'Millions worldwide were reading the classic novel.' hai kyunki original sentence past continuous passive me hai."
+},
+
+{
+q:"The security team can internally monitor all network traffic.",
+
+opt:[
+"All network traffic can be monitored internally by the security team.",
+"All network traffic could be monitored internally by the security team.",
+"All network traffic will be monitored internally by the security team.",
+"All network traffic might be monitored internally by the security team."
+],
+
+ans:"All network traffic can be monitored internally by the security team.",
+
+explainQ:"Matlab security team internally saare network traffic ko monitor kar sakti hai. Passive voice me badalna hai.",
+
+optMeaning:{
+"All network traffic can be monitored internally by the security team.":"Modal passive",
+"All network traffic could be monitored internally by the security team.":"Different modal passive",
+"All network traffic will be monitored internally by the security team.":"Future passive",
+"All network traffic might be monitored internally by the security team.":"Possibility passive"
+},
+
+ansExplain:"Correct answer 'All network traffic can be monitored internally by the security team.' hai kyunki modal verb 'can' ke saath passive structure 'can + be + V3' lagta hai."
+},
+
+{
+q:"The researchers had conducted the experiment with utmost precision.",
+
+opt:[
+"The experiment is conducted with utmost precision by the researchers.",
+"The experiment was being conducted with utmost precision by the researchers.",
+"The experiment had been conducted with utmost precision by the researchers.",
+"The experiment will be conducted with utmost precision by the researchers."
+],
+
+ans:"The experiment had been conducted with utmost precision by the researchers.",
+
+explainQ:"Matlab researchers ne experiment ko bahut hi precision ke saath conduct kiya tha. Passive voice me badalna hai.",
+
+optMeaning:{
+"The experiment is conducted with utmost precision by the researchers.":"Simple present passive",
+"The experiment was being conducted with utmost precision by the researchers.":"Past continuous passive",
+"The experiment had been conducted with utmost precision by the researchers.":"Past perfect passive",
+"The experiment will be conducted with utmost precision by the researchers.":"Future passive"
+},
+
+ansExplain:"Correct answer 'The experiment had been conducted with utmost precision by the researchers.' hai kyunki active sentence past perfect tense me hai."
+},
+
+{
+q:"The final report was approved by the committee after several revisions.",
+
+opt:[
+"The committee has approved the final report after several revisions.",
+"The committee approved the final report after several revisions.",
+"The committee is approving the final report after several revisions.",
+"The committee approves the final report after several revisions."
+],
+
+ans:"The committee approved the final report after several revisions.",
+
+explainQ:"Matlab committee ne kai revisions ke baad final report approve ki thi. Sentence ko active voice me badalna hai.",
+
+optMeaning:{
+"The committee has approved the final report after several revisions.":"Present perfect active",
+"The committee approved the final report after several revisions.":"Simple past active",
+"The committee is approving the final report after several revisions.":"Present continuous active",
+"The committee approves the final report after several revisions.":"Simple present active"
+},
+
+ansExplain:"Correct answer 'The committee approved the final report after several revisions.' hai kyunki original sentence simple past passive me hai."
+},
+
+{
+q:"The authorities might have revoked his security clearance.",
+
+opt:[
+"His security clearance might had been revoked.",
+"His security clearance might be revoked by the authorities.",
+"His security clearance might have been revoked by the authorities.",
+"His security clearance might have revoked by the authorities."
+],
+
+ans:"His security clearance might have been revoked by the authorities.",
+
+explainQ:"Matlab authorities shayad uski security clearance revoke kar chuki hongi. Passive voice me badalna hai.",
+
+optMeaning:{
+"His security clearance might had been revoked.":"Incorrect grammar",
+"His security clearance might be revoked by the authorities.":"Simple modal passive",
+"His security clearance might have been revoked by the authorities.":"Perfect modal passive",
+"His security clearance might have revoked by the authorities.":"Incorrect structure"
+},
+
+ansExplain:"Correct answer 'His security clearance might have been revoked by the authorities.' hai kyunki sentence me modal perfect structure use hua hai."
+},
+
+{
+q:"All the confidential files had been securely encrypted by the IT department before the system breach.",
+
+opt:[
+"The IT department securely encrypted all the confidential files before the system breach.",
+"The IT department had securely encrypted all the confidential files before the system breach.",
+"The IT department was securely encrypting all the confidential files before the system breach.",
+"All the confidential files were securely encrypted by the IT department before the system breach."
+],
+
+ans:"The IT department had securely encrypted all the confidential files before the system breach.",
+
+explainQ:"Matlab system breach se pehle IT department ne confidential files ko securely encrypt kar diya tha. Active voice me badalna hai.",
+
+optMeaning:{
+"The IT department securely encrypted all the confidential files before the system breach.":"Simple past active",
+"The IT department had securely encrypted all the confidential files before the system breach.":"Past perfect active",
+"The IT department was securely encrypting all the confidential files before the system breach.":"Past continuous active",
+"All the confidential files were securely encrypted by the IT department before the system breach.":"Simple past passive"
+},
+
+ansExplain:"Correct answer 'The IT department had securely encrypted all the confidential files before the system breach.' hai kyunki original sentence past perfect passive me hai."
+},
+
+{
+q:"Has the technician repaired the faulty circuit?",
+
+opt:[
+"Is the faulty circuit repaired by the technician?",
+"Has the faulty circuit been repaired by the technician?",
+"Was the faulty circuit being repaired by the technician?",
+"Had the faulty circuit repaired by the technician?"
+],
+
+ans:"Has the faulty circuit been repaired by the technician?",
+
+explainQ:"Matlab kya technician ne faulty circuit ko repair kar diya hai? Is interrogative sentence ko passive voice me badalna hai.",
+
+optMeaning:{
+"Is the faulty circuit repaired by the technician?":"Simple present passive",
+"Has the faulty circuit been repaired by the technician?":"Present perfect passive",
+"Was the faulty circuit being repaired by the technician?":"Past continuous passive",
+"Had the faulty circuit repaired by the technician?":"Incorrect grammar"
+},
+
+ansExplain:"Correct answer 'Has the faulty circuit been repaired by the technician?' hai kyunki active sentence present perfect interrogative me hai."
+},
+
+{
+q:"The final report had been completed by the researchers before the deadline.",
+
+opt:[
+"The researchers completed the final report before the deadline.",
+"The researchers had completed the final report before the deadline.",
+"The researchers were completing the final report before the deadline.",
+"The researchers have completed the final report before the deadline."
+],
+
+ans:"The researchers had completed the final report before the deadline.",
+
+explainQ:"Matlab researchers ne deadline se pehle final report complete kar li thi. Sentence ko active voice me badalna hai.",
+
+optMeaning:{
+"The researchers completed the final report before the deadline.":"Simple past active",
+"The researchers had completed the final report before the deadline.":"Past perfect active",
+"The researchers were completing the final report before the deadline.":"Past continuous active",
+"The researchers have completed the final report before the deadline.":"Present perfect active"
+},
+
+ansExplain:"Correct answer 'The researchers had completed the final report before the deadline.' hai kyunki original sentence past perfect passive me hai."
+},
+{
+q:"They are repairing the old bridge after the monsoon.",
+
+opt:[
+"The old bridge has been repaired after the monsoon.",
+"The old bridge is repaired after the monsoon.",
+"The old bridge is being repaired after the monsoon.",
+"The old bridge will be repaired after the monsoon."
+],
+
+ans:"The old bridge is being repaired after the monsoon.",
+
+explainQ:"Matlab ve log monsoon ke baad purane bridge ko repair kar rahe hain. Passive voice me badalna hai.",
+
+optMeaning:{
+"The old bridge has been repaired after the monsoon.":"Present perfect passive",
+"The old bridge is repaired after the monsoon.":"Simple present passive",
+"The old bridge is being repaired after the monsoon.":"Present continuous passive",
+"The old bridge will be repaired after the monsoon.":"Future passive"
+},
+
+ansExplain:"Correct answer 'The old bridge is being repaired after the monsoon.' hai kyunki active sentence present continuous tense me hai."
+},
+
+{
+q:"The meeting has been postponed by the director until further notice.",
+
+opt:[
+"The director postpones the meeting until further notice.",
+"The director postponed the meeting until further notice.",
+"The director has postponed the meeting until further notice.",
+"The meeting was postponed until further notice."
+],
+
+ans:"The director has postponed the meeting until further notice.",
+
+explainQ:"Matlab director ne meeting ko agle notice tak postpone kar diya hai. Active voice me badalna hai.",
+
+optMeaning:{
+"The director postpones the meeting until further notice.":"Simple present active",
+"The director postponed the meeting until further notice.":"Simple past active",
+"The director has postponed the meeting until further notice.":"Present perfect active",
+"The meeting was postponed until further notice.":"Simple past passive"
+},
+
+ansExplain:"Correct answer 'The director has postponed the meeting until further notice.' hai kyunki original sentence present perfect passive me hai."
+},
+
+{
+q:"The technicians will be installing the new fibre-optic cables all morning.",
+
+opt:[
+"The new fibre-optic cables will be installed by the technicians all morning.",
+"The new fibre-optic cables will have been installed by the technicians all morning.",
+"The new fibre-optic cables will be being installed by the technicians all morning.",
+"The new fibre-optic cables would be installed by the technicians all morning."
+],
+
+ans:"The new fibre-optic cables will be being installed by the technicians all morning.",
+
+explainQ:"Matlab technicians poori subah naye fibre-optic cables install karte rahenge. Passive voice me badalna hai.",
+
+optMeaning:{
+"The new fibre-optic cables will be installed by the technicians all morning.":"Future simple passive",
+"The new fibre-optic cables will have been installed by the technicians all morning.":"Future perfect passive",
+"The new fibre-optic cables will be being installed by the technicians all morning.":"Future continuous passive",
+"The new fibre-optic cables would be installed by the technicians all morning.":"Conditional passive"
+},
+
+ansExplain:"Correct answer 'The new fibre-optic cables will be being installed by the technicians all morning.' hai kyunki active sentence future continuous tense me hai."
+},
+
+{
+q:"The ancient city was discovered by archaeologists last century.",
+
+opt:[
+"Archaeologists discovered the ancient city last century.",
+"Archaeologists had discovered the ancient city last century.",
+"Archaeologists have discovered the ancient city last century.",
+"Archaeologists are discovering the ancient city last century."
+],
+
+ans:"Archaeologists discovered the ancient city last century.",
+
+explainQ:"Matlab archaeologists ne pichli sadi me ancient city khoji thi. Active voice me badalna hai.",
+
+optMeaning:{
+"Archaeologists discovered the ancient city last century.":"Simple past active",
+"Archaeologists had discovered the ancient city last century.":"Past perfect active",
+"Archaeologists have discovered the ancient city last century.":"Present perfect active",
+"Archaeologists are discovering the ancient city last century.":"Present continuous active"
+},
+
+ansExplain:"Correct answer 'Archaeologists discovered the ancient city last century.' hai kyunki original sentence simple past passive me hai."
+},
+
+{
+q:"The students were made to rewrite the essay twice.",
+
+opt:[
+"The teacher made the students rewrite the essay twice.",
+"The students made the teacher rewrite the essay twice.",
+"The students rewrote the essay twice.",
+"The teacher was making the students rewrite the essay twice."
+],
+
+ans:"The teacher made the students rewrite the essay twice.",
+
+explainQ:"Matlab students ko essay do baar dobara likhne ke liye kaha gaya tha. Active voice me badalna hai.",
+
+optMeaning:{
+"The teacher made the students rewrite the essay twice.":"Simple past active",
+"The students made the teacher rewrite the essay twice.":"Incorrect meaning",
+"The students rewrote the essay twice.":"Changed meaning",
+"The teacher was making the students rewrite the essay twice.":"Past continuous active"
+},
+
+ansExplain:"Correct answer 'The teacher made the students rewrite the essay twice.' hai kyunki passive sentence me hidden subject teacher maana gaya hai."
+},
+
+{
+q:"They have completed the project successfully.",
+
+opt:[
+"The project has completed successfully by them.",
+"The project was completed successfully by them.",
+"The project has been completed successfully by them.",
+"The project is being completed successfully by them."
+],
+
+ans:"The project has been completed successfully by them.",
+
+explainQ:"Matlab unhone project successfully complete kar diya hai. Passive voice me badalna hai.",
+
+optMeaning:{
+"The project has completed successfully by them.":"Incorrect grammar",
+"The project was completed successfully by them.":"Simple past passive",
+"The project has been completed successfully by them.":"Present perfect passive",
+"The project is being completed successfully by them.":"Present continuous passive"
+},
+
+ansExplain:"Correct answer 'The project has been completed successfully by them.' hai kyunki active sentence present perfect tense me hai."
+},
+
+{
+q:"The renowned author is writing a new novel.",
+
+opt:[
+"A new novel was written by the renowned author.",
+"A new novel has been written by the renowned author.",
+"A new novel is being written by the renowned author.",
+"A new novel is written by the renowned author."
+],
+
+ans:"A new novel is being written by the renowned author.",
+
+explainQ:"Matlab prasiddh author ek nayi novel likh raha hai. Passive voice me badalna hai.",
+
+optMeaning:{
+"A new novel was written by the renowned author.":"Simple past passive",
+"A new novel has been written by the renowned author.":"Present perfect passive",
+"A new novel is being written by the renowned author.":"Present continuous passive",
+"A new novel is written by the renowned author.":"Simple present passive"
+},
+
+ansExplain:"Correct answer 'A new novel is being written by the renowned author.' hai kyunki active sentence present continuous tense me hai."
+},
+
+{
+q:"It has been decided by the board that the new policy will be implemented next quarter.",
+
+opt:[
+"The board has decided that the new policy will be implemented next quarter.",
+"The board decided that the new policy would be implemented next quarter.",
+"The new policy will be implemented next quarter by the board.",
+"The board is deciding that the new policy will be implemented next quarter."
+],
+
+ans:"The board has decided that the new policy will be implemented next quarter.",
+
+explainQ:"Matlab board ne decide kiya hai ki nayi policy agle quarter me implement hogi. Active voice me badalna hai.",
+
+optMeaning:{
+"The board has decided that the new policy will be implemented next quarter.":"Present perfect active",
+"The board decided that the new policy would be implemented next quarter.":"Simple past active",
+"The new policy will be implemented next quarter by the board.":"Passive voice",
+"The board is deciding that the new policy will be implemented next quarter.":"Present continuous active"
+},
+
+ansExplain:"Correct answer 'The board has decided that the new policy will be implemented next quarter.' hai kyunki original sentence present perfect passive me hai."
+},
+
+{
+q:"The teacher has taught the lesson.",
+
+opt:[
+"The lesson was taught by the teacher.",
+"The lesson has been taught by the teacher.",
+"The lesson is taught by the teacher.",
+"The lesson had been taught by the teacher."
+],
+
+ans:"The lesson has been taught by the teacher.",
+
+explainQ:"Matlab teacher ne lesson padha diya hai. Passive voice me badalna hai.",
+
+optMeaning:{
+"The lesson was taught by the teacher.":"Simple past passive",
+"The lesson has been taught by the teacher.":"Present perfect passive",
+"The lesson is taught by the teacher.":"Simple present passive",
+"The lesson had been taught by the teacher.":"Past perfect passive"
+},
+
+ansExplain:"Correct answer 'The lesson has been taught by the teacher.' hai kyunki active sentence present perfect tense me hai."
+},
+
+{
+q:"The problem was considered to have been entirely overlooked by the previous administration.",
+
+opt:[
+"The previous administration had overlooked the entire problem.",
+"It was considered that the previous administration entirely overlooked the problem.",
+"The previous administration was considered to have entirely overlooked the problem.",
+"Someone considered that the previous administration had entirely overlooked the problem."
+],
+
+ans:"The previous administration was considered to have entirely overlooked the problem.",
+
+explainQ:"Matlab mana gaya tha ki previous administration ne problem ko poori tarah ignore kar diya tha. Active voice me badalna hai.",
+
+optMeaning:{
+"The previous administration had overlooked the entire problem.":"Past perfect active",
+"It was considered that the previous administration entirely overlooked the problem.":"Passive structure",
+"The previous administration was considered to have entirely overlooked the problem.":"Correct transformed structure",
+"Someone considered that the previous administration had entirely overlooked the problem.":"Changed subject structure"
+},
+
+ansExplain:"Correct answer 'The previous administration was considered to have entirely overlooked the problem.' hai kyunki yeh sentence ka sabse accurate active transformation hai."
+},
+
+];
+
+
+
+
+let current=0;
+let answers={};
+let time=1800;
+let interval;
+let submitted=false;
+
+function playSound(id){
+  document.getElementById(id).play();
+}
+
+function updateStats(){
+  let attempted = Object.keys(answers).length;
+  document.getElementById("stats").innerText =
+    `Attempted: ${attempted} / ${questions.length}`;
+}
+
+function loadQ(){
+  let q=questions[current];
+  document.getElementById("question").innerText="Q"+(current+1)+". "+q.q;
+
+  let optDiv=document.getElementById("options");
+  optDiv.innerHTML="";
+
+  q.opt.forEach(o=>{
+    let d=document.createElement("div");
+    d.className="option";
+    d.innerText=o;
+
+    if(answers[current]==o) d.classList.add("selected");
+
+    d.onclick=()=>{
+      if(submitted) return;
+
+      playSound("clickSound");
+      answers[current]=o;
+
+      document.querySelectorAll(".option")
+      .forEach(x=>x.classList.remove("selected"));
+
+      d.classList.add("selected");
+      document.getElementById("btn"+current).classList.add("attempted");
+
+      updateStats();
+    };
+
+    optDiv.appendChild(d);
+  });
+
+  if(submitted) review();
+}
+
+function showQuestionMeaning(){
+  let q=questions[current];
+  let box=document.getElementById("infoBox");
+  box.style.display="block";
+  box.innerHTML=`
+    <h3 style="color:#facc15;">Meaning of Question</h3>
+    <p>${q.explainQ}</p>
+  `;
+}
+
+function showOptionMeaning(){
+  let q=questions[current];
+  let box=document.getElementById("infoBox");
+  box.style.display="block";
+
+  box.innerHTML=`
+    <h3 style="color:#facc15;">Option Meaning</h3>
+    <ul>
+      ${q.opt.map(o=>`<li><b>${o}</b> → ${q.optMeaning[o]}</li>`).join("")}
+    </ul>
+  `;
+}
+
+function hideInfo(){
+  document.getElementById("infoBox").style.display="none";
+}
+
+function togglePanel(){
+  document.getElementById("panel").classList.toggle("hiddenPanel");
+}
+
+function review(){
+  let q=questions[current];
+
+  document.querySelectorAll(".option").forEach(opt=>{
+    opt.classList.remove("selected");
+
+    if(opt.innerText===q.ans){
+      opt.classList.add("correct");
+    }
+
+    if(
+      answers[current] &&
+      answers[current]!==q.ans &&
+      opt.innerText===answers[current]
+    ){
+      opt.classList.add("wrong");
+    }
+  });
+
+  let box=document.getElementById("infoBox");
+  box.style.display="block";
+  box.innerHTML=`
+    <h3 style="color:#22c55e;">Correct Answer</h3>
+    <p><b>Answer:</b> ${q.ans}</p>
+    <p>${q.ansExplain}</p>
+  `;
+}
+
+function createPanel(){
+  let p=document.getElementById("panel");
+
+  questions.forEach((_,i)=>{
+    let b=document.createElement("button");
+    b.innerText=i+1;
+    b.className="qbtn";
+    b.id="btn"+i;
+
+    b.onclick=()=>{
+      current=i;
+      loadQ();
+    };
+
+    p.appendChild(b);
+  });
+
+  updateStats();
+}
+
+function nextQ(){
+  if(current<questions.length-1){
+    current++;
+    loadQ();
+  }else{
+    submitQuiz();
+  }
+}
+
+function clearAns(){
+  if(!submitted){
+    delete answers[current];
+    document.getElementById("btn"+current).classList.remove("attempted");
+    updateStats();
+    loadQ();
+  }
+}
+
+function submitQuiz(){
+  submitted=true;
+  playSound("submitSound");
+  clearInterval(interval);
+
+  let c=0,w=0;
+
+  questions.forEach((q,i)=>{
+    let btn=document.getElementById("btn"+i);
+
+    if(answers[i]===q.ans){
+      c++;
+      btn.classList.add("rightAnswer");
+    }
+    else if(answers[i]){
+      w++;
+      btn.classList.add("wrongAnswer");
+    }
+  });
+
+  let score=c-(w*0.25);
+  let percent=(score/questions.length)*100;
+
+  document.getElementById("result").innerHTML=`
+    <h3>Score: ${score}</h3>
+    <p>Correct: ${c} | Wrong: ${w}</p>
+    <p>Percent: ${percent.toFixed(2)}%</p>
+  `;
+
+  loadQ();
+}
+
+function timerRun(){
+  interval=setInterval(()=>{
+    time--;
+
+    let m=Math.floor(time/60);
+    let s=time%60;
+
+    document.getElementById("timer").innerText=
+      `${m}:${s<10?"0":s}`;
+
+    if(time<=0) submitQuiz();
+  },1000);
+}
+
+createPanel();
+loadQ();
+timerRun();
+
+</script>
+</body>
+</html>
